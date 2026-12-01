@@ -1,0 +1,95 @@
+--- V3/kavach_camera_test.ino
++++ V4/kavach_camera_test.ino
+@@ -6,7 +6,7 @@
+ #include "board_config.h"
+ 
+ // Adapted from Espressif Arduino-ESP32 3.3.12 CameraWebServer.
+-// AI Thinker/OV2640, one QVGA JPEG buffer; diagnostics stay available if init fails.
++// AI Thinker/OV2640, QVGA start with a larger PSRAM JPEG buffer for HD changes.
+ const char *ssid = "KAVACH-CAM-TEST";
+ const char *password = KAVACH_WIFI_PASSWORD;
+ void startCameraServer();
+@@ -16,11 +16,13 @@
+ WebServer diagnosticServer(80);
+ bool diagnosticRunning=false, cameraInitialized=false, cameraServersReady=false;
+ bool hasCameraPsram=false;
++framesize_t cameraMaxFrameSize=FRAMESIZE_QVGA;
++size_t cameraJpegBufferBytes=0;
+ esp_err_t cameraInitResult=ESP_FAIL;
+ 
+ String cameraHealthJson() {
+   char error[16]; snprintf(error,sizeof(error),"0x%x",static_cast<unsigned>(cameraInitResult));
+-  String json="{\"firmware\":\"KAVACH CAM V3\",\"camera_ready\":";
++  String json="{\"firmware\":\"KAVACH CAM V4\",\"camera_ready\":";
+   json += cameraInitialized && cameraServersReady ? "true" : "false";
+   json += ",\"state\":\"";
+   json += !cameraInitialized ? "SENSOR_INIT_FAILED" : !cameraServersReady ? "VIDEO_SERVER_FAILED" : "READY";
+@@ -29,6 +31,16 @@
+   json += ",\"stream_server\":"; json += cameraServersReady ? "true" : "false";
+   json += ",\"error_code\":\""; json += error;
+   json += "\",\"psram\":"; json += hasCameraPsram ? "true" : "false";
++  json += ",\"jpeg_buffer_bytes\":"; json += static_cast<unsigned long>(cameraJpegBufferBytes);
++  json += ",\"max_frame_size\":"; json += static_cast<int>(cameraMaxFrameSize);
++  if(cameraInitialized) {
++    sensor_t *sensor=esp_camera_sensor_get();
++    const int active=sensor?static_cast<int>(sensor->status.framesize):-1;
++    if(active>=0 && active<=static_cast<int>(cameraMaxFrameSize)) {
++      json += ",\"frame_width\":"; json += resolution[active].width;
++      json += ",\"frame_height\":"; json += resolution[active].height;
++    }
++  }
+   json += ",\"uptime_ms\":"; json += millis(); json += "}";
+   return json;
+ }
+@@ -58,12 +70,14 @@
+ }
+ void setup() {
+   Serial.begin(115200); Serial.setDebugOutput(true); Serial.println();
+-  Serial.println("KAVACH ESP32-CAM V3 - QVGA + BOOT HEALTH");
++  Serial.println("KAVACH ESP32-CAM V4 - HD BUFFER + BOOT HEALTH");
+ #if defined(LED_GPIO_NUM)
+   pinMode(LED_GPIO_NUM,OUTPUT); digitalWrite(LED_GPIO_NUM,LOW);
+ #endif
+   hasCameraPsram=psramFound();
+-  Serial.printf("PSRAM: %s | JPEG QVGA 320x240 | one frame buffer | flash OFF\n",hasCameraPsram?"FOUND":"NOT FOUND");
++  cameraMaxFrameSize=hasCameraPsram?FRAMESIZE_UXGA:FRAMESIZE_QVGA;
++  cameraJpegBufferBytes=hasCameraPsram?512U*1024U:0;
++  Serial.printf("PSRAM: %s | QVGA start | JPEG buffer %lu bytes | one frame buffer | flash OFF\n",hasCameraPsram?"FOUND":"NOT FOUND",static_cast<unsigned long>(cameraJpegBufferBytes));
+   camera_config_t config={};
+   config.ledc_channel=LEDC_CHANNEL_0; config.ledc_timer=LEDC_TIMER_0;
+   config.pin_d0=Y2_GPIO_NUM; config.pin_d1=Y3_GPIO_NUM;
+@@ -79,6 +93,9 @@
+   config.grab_mode=CAMERA_GRAB_WHEN_EMPTY;
+   config.fb_location=hasCameraPsram?CAMERA_FB_IN_PSRAM:CAMERA_FB_IN_DRAM;
+   config.jpeg_quality=15; config.fb_count=1;
++  // Core 3.3.12 exposes an explicit JPEG allocation size. Keep the proven
++  // QVGA sensor startup, while reserving space for later HD/UXGA JPEG frames.
++  config.jpeg_buffer_size=cameraJpegBufferBytes;
+   cameraInitResult=esp_camera_init(&config);
+   cameraInitialized=cameraInitResult==ESP_OK;
+   if(cameraInitialized) {
+--- V3/app_httpd.cpp
++++ V4/app_httpd.cpp
+@@ -22,6 +22,9 @@
+ #include "sdkconfig.h"
+ #include "camera_index.h"
+ #include "board_config.h"
++
++// Defined by the camera sketch; bounds runtime sizes to the allocated buffer.
++extern framesize_t cameraMaxFrameSize;
+ 
+ #if defined(ARDUINO_ARCH_ESP32) && defined(CONFIG_ARDUHAL_ESP_LOG)
+ #include "esp32-hal-log.h"
+@@ -343,6 +346,12 @@
+   int res = 0;
+ 
+   if (!strcmp(variable, "framesize")) {
++    if (val < 0 || val > static_cast<int>(cameraMaxFrameSize)) {
++      httpd_resp_set_status(req, "400 Bad Request");
++      httpd_resp_set_type(req, "text/plain");
++      httpd_resp_set_hdr(req, "Access-Control-Allow-Origin", "*");
++      return httpd_resp_sendstr(req, "Resolution exceeds the allocated camera buffer. With no PSRAM, use QVGA or smaller.");
++    }
+     if (s->pixformat == PIXFORMAT_JPEG) {
+       res = s->set_framesize(s, (framesize_t)val);
+     }

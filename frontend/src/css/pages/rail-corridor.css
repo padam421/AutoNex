@@ -1,0 +1,48 @@
+.corridor .route-id {text-align:right; padding-left:18px; border-left:2px solid #735b40}
+.route-id b,.route-id span,.arrival-strip small,.arrival-strip b {display:block}
+.route-id b {font:500 clamp(22px,2.3vw,36px)/1.2 var(--mono); letter-spacing:-.055em}
+.route-id b small {color:var(--amber);font-size:14px}.route-id span {color:var(--muted);font-size:12px}
+.corridor .scene {min-height:clamp(310px,42vh,520px)}
+#trainLabels {position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+#trainLabels button {position:absolute;left:0;top:0;pointer-events:auto;white-space:nowrap;border:1px solid currentColor;border-radius:4px;background:#192120eb;color:#ffcc89;padding:3px 6px;font:600 10px var(--mono)}
+#trainLabels button[data-train-label="1"] {color:#a3e0df}#trainLabels button[data-train-label="2"] {color:#d7c2fa}
+.corridor .controls {padding:17px 19px 13px}.corridor .card-head {margin-bottom:12px;padding-bottom:12px}
+.desk-field {margin-bottom:11px}.desk-field select {margin-top:5px}.speed-box .target-head {margin:2px 0 5px}
+.playback,.corridor-transport,.diagram-head,.compare-intro,.station-picker {display:flex;align-items:center;gap:12px;justify-content:space-between}
+.playback {margin:13px 0 12px}.playback select {width:107px;height:32px;font-size:12px}
+.corridor-transport {gap:7px;margin-top:auto}.corridor-transport .primary {flex:1}.corridor-transport .outline {min-height:39px}
+.watch {margin-top:8px;text-align:left;font-size:12px;background:#272c28;border:1px solid #494c40;border-radius:6px;color:#f1dbb4;padding:9px 11px;display:flex;justify-content:space-between}
+.watch span {color:var(--amber)}.corridor .controls details {margin-top:10px}.corridor .controls details label {font-size:12px;font-weight:400;display:flex;align-items:center}
+.gain {display:flex;gap:5px;justify-content:space-between;align-items:center;margin:0 0 12px;padding:10px 9px;border-left:2px solid #9daa83;background:#232d27;color:#bcd4ad;text-align:left;font-size:11px}
+.gain b {font:600 13px var(--mono);white-space:nowrap}.watch-controls {display:grid;grid-template-columns:1fr 1.25fr;gap:5px}.watch-controls .watch {align-items:center;justify-content:center;padding:8px 4px;text-align:center;font-size:11px}
+.corridor .camera-list button {min-width:67px}.station-picker {justify-content:flex-start;padding:6px 14px;border-top:1px solid var(--line);font-size:12px}.station-picker select {width:auto;height:29px;font-size:12px}
+.arrival-strip {display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;border-top:1px solid var(--line);padding:12px 0}
+.arrival-strip>div {padding:0 clamp(10px,1.4vw,24px);min-width:0}.arrival-strip>div+div {border-left:1px solid var(--line)}
+.arrival-strip small {color:var(--muted);font-size:11px;margin-bottom:5px}.arrival-strip b {font:550 clamp(14px,1.5vw,22px)/1.25 var(--mono);white-space:nowrap}
+.arrival-strip>div:first-child b {font-family:inherit}.arrival-strip>div:last-child b {color:var(--amber)}
+.route-panel {margin-top:15px}.diagram-head {padding:12px 17px 0}.diagram-head h2,.compare-intro h3 {font-size:15px;font-weight:600;margin:0}
+.diagram-head span {color:var(--green);font:11px var(--mono);text-align:right}
+.route-map {display:block;width:100%;height:118px}.route-map .rail {fill:none;stroke:#65736b;stroke-width:3.4;stroke-linejoin:round}
+.route-map .loop {stroke:#a79573}.route-map .route-label {fill:#e7e9dc;font:600 14px "Segoe UI",sans-serif}
+.route-map .km {fill:#aab6a9;font:11px var(--mono)}.route-map .train-pin {cursor:pointer}
+.route-map .train-pin text {font:bold 11px var(--mono);fill:#202522}.route-map .train-pin:focus {outline:none}.route-map .train-pin:focus rect {stroke:white;stroke-width:2}
+.corridor .table-wrap {overflow:auto}.corridor table {width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px}
+.corridor th,.corridor td {text-align:left;padding:11px clamp(12px,1.5vw,25px);border-bottom:1px solid #303634}
+.corridor th {font-weight:500;color:#b2bcb4;font-size:11px;background:#1d2222}
+.corridor tr:last-child td {border-bottom:none}.corridor td:not(:first-child) {font-family:var(--mono);font-size:12px}.corridor td small {color:var(--muted);display:block;margin-top:2px;font:10px var(--mono)}
+.service {background:transparent;display:inline-flex;align-items:center;gap:9px;text-align:left;color:var(--ink);padding:0}.service i {height:24px;width:24px;display:grid;place-items:center;border:1px solid currentColor;border-radius:5px;font:600 12px var(--mono)}
+.service strong {display:block;font-weight:590}.corridor .selected-row {background:#242a28}.compare-intro {padding:14px 20px}.compare-intro p {font-size:12px;color:var(--muted);margin-top:4px}
+.compare-intro>b {font:600 clamp(18px,2vw,26px) var(--mono);white-space:nowrap}.earlier {color:var(--green)}.later {color:#efb292}
+#largeMap {position:absolute;inset:0;display:grid;place-items:center;padding:35px 12px;background:radial-gradient(ellipse at center,#293933,#192421 75%)}
+#largeMap .route-map {height:auto;max-height:65%}.corridor .scene.diagram-view:after {pointer-events:none;background:linear-gradient(0deg,#11191766,transparent 20%)}
+.corridor .viewport:fullscreen .scene,.corridor .viewport.expanded .scene {min-height:0}
+@media(max-width:715px){
+  .corridor .controls {display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+  .corridor .card-head {margin:0}.desk-field {margin:0}.speed-box,.playback {min-width:0}.playback {margin:0;flex-wrap:wrap;align-content:center;gap:4px}
+  .corridor .speed-box .target-head {grid-column:auto;grid-row:auto}.corridor-transport,.watch-controls,.gain {grid-column:1/-1;margin:0}.watch-controls .watch {margin:0}
+  .corridor .controls details {margin:0}.corridor .scene {min-height:clamp(260px,48vw,340px)}
+  .route-id span {font-size:9px}.arrival-strip small {font-size:9px}.arrival-strip b {font-size:13px}.diagram-head span {font-size:9px}
+  #routeMap {overflow-x:auto}#routeMap .route-map {min-width:500px;height:102px}.corridor .camera-list button {min-width:0}
+  .corridor .table-wrap {max-width:100%}.corridor .sim-label {font-size:0}.compare-intro {align-items:flex-start;flex-wrap:wrap}
+}
+@media(max-width:410px){.arrival-strip {grid-template-columns:1fr 1fr;row-gap:10px}.arrival-strip>div:nth-child(3){border-left:none}.route-id {max-width:86px}.route-id b{font-size:19px}}

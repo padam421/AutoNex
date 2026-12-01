@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#131819"><title>Corridor dispatch · Project Kavach</title>
+  <link rel="icon" href="data:,"><link rel="stylesheet" href="../css/pages/rail-simulator.css"><link rel="stylesheet" href="../css/pages/rail-corridor.css">
+  <script defer src="../assets/vendor/three/three.min.js"></script>
+  <script defer src="../js/rail-lab/simulation.js"></script><script defer src="../js/rail-lab/model.js"></script>
+  <script defer src="../js/rail-lab/landscape.js"></script><script defer src="../js/rail-lab/view.js"></script>
+  <script defer src="../js/rail-lab/corridor.js"></script><script defer src="../js/rail-lab/corridor-stock.js"></script>
+  <script defer src="../js/rail-lab/corridor-world.js"></script><script defer src="../js/rail-lab/corridor-view.js"></script>
+  <script defer src="../js/rail-lab/corridor-desk.js"></script>
+</head>
+<body class="corridor">
+  <header class="mast"><div class="mast-inner">
+    <a class="wordmark" href="dashboard.html" aria-label="Project Kavach dashboard"><svg viewBox="0 0 42 40" aria-hidden="true"><path d="M4 31 16 8h7L11 31Zm13 0 6-11 9-12h8L27 24l6 7h-9l-4-5-2 5Z" fill="currentColor"/></svg><b>KAVACH</b></a>
+    <span class="mast-divider"></span><span class="studio-name">Simulation lab</span>
+    <nav aria-label="Simulator navigation"><a href="http://127.0.0.1:8765/pages/hardware-live.html" class="nav-link">Live hardware</a><a href="rail-simulator.html" class="nav-link">Sensor lab ↗</a><button id="guide" class="nav-link">Guide · हिंदी</button></nav>
+  </div></header>
+  <main>
+    <div class="page-title"><div><h1>Corridor dispatch<span class="title-dot">.</span></h1><p>Balotra <span>→</span> Maru Road <span>→</span> Thar Junction</p></div>
+      <div class="route-id"><b>42.00 <small>km</small></b><span>Modelled corridor</span></div></div>
+    <div class="workspace">
+      <section class="viewport panel" id="viewport" aria-label="Railway corridor viewport">
+        <div class="scene" id="scene">
+          <canvas id="world" tabindex="0" aria-label="3D railway. Drag to orbit. Scroll or pinch to zoom."></canvas>
+          <div id="trainLabels" aria-label="Visible trains"><button data-train-label="0" hidden>L · Local</button><button data-train-label="1" hidden>S · Superfast</button><button data-train-label="2" hidden>P · Premium</button></div>
+          <div id="largeMap" hidden></div>
+          <div class="view-top"><span class="glass"><i class="corner"></i><span id="cameraLabel">Exterior camera</span></span><span class="glass mono" id="clock">08:00:00</span></div>
+          <div class="location"><span class="location-code"><i></i><span id="place">BALOTRA · KM 0.00</span></span><h2 id="subject">Heritage Local</h2></div>
+          <div id="loading" role="status">Preparing the corridor…</div>
+        </div>
+        <div class="view-bar"><div class="camera-list" aria-label="Camera views"><button data-view="exterior" aria-pressed="true">Exterior</button><button data-view="driver" aria-pressed="false">Driver</button><button data-view="station" aria-pressed="false">Station</button><button data-view="map" aria-pressed="false">Network</button></div>
+          <div class="view-tools"><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomIn" aria-label="Zoom in">+</button><button id="full" aria-label="Expand viewport" title="Expand viewport">⛶</button></div></div>
+        <div class="station-picker" id="stationPicker" hidden><label for="station">Station camera</label><select id="station"><option value="0">Balotra · km 0</option><option value="1" selected>Maru Road · km 12</option><option value="2">Thar Junction · km 42</option></select></div>
+        <div class="arrival-strip" aria-label="Selected train's next arrival">
+          <div><small>Next timing point</small><b id="nextStation">Maru Road</b></div><div><small>Track remaining</small><b id="remaining">—</b></div>
+          <div><small>Arrival clock</small><b id="eta">—</b></div><div><small>Countdown</small><b id="countdown">—</b></div></div>
+      </section>
+      <aside class="controls panel" aria-label="Dispatch controls">
+        <div class="card-head"><h2>Dispatch desk</h2><span class="state" id="state" role="status">Ready</span></div>
+        <div class="desk-field"><label for="policy">Operating plan</label><select id="policy"><option value="loop">Pass at Maru loop</option><option value="main">Keep departure order</option></select></div>
+        <div class="desk-field"><label for="train">Selected service</label><select id="train"><option value="0">L · Heritage Local</option><option value="1">S · Desert Superfast</option><option value="2">P · Thar Premium</option></select></div>
+        <div class="speed-box"><div class="target-head"><label for="speed">Target speed</label><output for="speed"><b id="target">54</b> km/h</output></div>
+          <input id="speed" type="range" min="30" max="85" value="54"><div class="range-labels"><span id="minSpeed">30 km/h</span><span id="maxSpeed">85 km/h</span></div></div>
+        <div class="playback"><label for="rate">Simulation speed</label><select id="rate"><option value="1">1× real time</option><option value="10">10×</option><option value="30" selected>30×</option><option value="60">60×</option></select></div>
+        <button id="showGain" class="gain"><span id="gainLabel">Projected loop saving</span><b id="gainValue">—</b></button>
+        <div class="corridor-transport"><button id="play" class="primary">▶ &nbsp; Start run</button><button id="reset" class="outline">Reset</button></div>
+        <div class="watch-controls"><button id="entry" class="watch">Watch loop entry</button><button id="watch" class="watch">Watch next overtake →</button></div>
+        <details><summary>Section restriction <span>⌄</span></summary><label class="check"><input id="restriction" type="checkbox"> Limit km 18–22 to 55 km/h</label></details>
+      </aside>
+    </div>
+    <section class="panel route-panel" aria-label="Live track diagram"><div class="diagram-head"><h2>Track diagram</h2><span id="points">Maru loop reserved for Local</span></div><div id="routeMap"></div></section>
+    <section class="instruments panel" aria-label="Dispatch information">
+      <div class="instrument-head"><nav class="tabs" aria-label="Dispatch panels"><button data-panel="arrivals" aria-pressed="true">Arrivals</button><button data-panel="comparison" aria-pressed="false">Delay comparison</button><button data-panel="log" aria-pressed="false">Dispatch log</button></nav><span class="sim-label"><i></i> Simulation clock</span></div>
+      <div id="arrivals" class="table-wrap"><table><thead><tr><th>Service</th><th>Speed</th><th>Next point · distance</th><th>Countdown</th><th>Maru Road</th><th>Thar Junction</th></tr></thead><tbody id="arrivalRows"></tbody></table></div>
+      <div id="comparison" hidden><div class="compare-intro"><div><h3 id="netTitle">Combined arrival time saved</h3><p id="compareNote">Both plans use the same departures, speed edits and section limit.</p></div><b id="netSaving">—</b></div>
+        <div class="table-wrap"><table><thead><tr><th>Terminal arrival</th><th>Keep order</th><th>Passing loop</th><th>Loop effect</th></tr></thead><tbody id="compareRows"></tbody></table></div></div>
+      <div id="log" hidden><ol id="eventList"></ol></div>
+    </section>
+    <footer><span><i></i> PROJECT KAVACH <b>/</b> AutoNex</span><span>Illustrative Rajasthan corridor</span></footer>
+  </main>
+  <dialog id="guideDialog"><div class="dialog-head"><h2>Dispatch guide <small>/ हिंदी</small></h2><button id="close" class="x" aria-label="Close">×</button></div>
+    <p lang="hi"><b>Start run</b> दबाएँ। लोकल पहले चलती है, फिर सुपरफास्ट और प्रीमियम। <b>Watch loop entry</b> से लोकल को लूप में मुड़ते देखें। <b>Watch next overtake</b> आपको पासिंग के कुछ सेकंड पहले ले जाता है।</p>
+    <dl><dt>Two plans, one timetable</dt><dd>The local stops at km 12 for at least three minutes. In the passing plan it takes the loop, then rejoins after both express trains clear the junction. In departure order the following trains queue behind it.</dd>
+    <dt>Arrival times</dt><dd>The clock starts at 08:00:00. Predictions run the same motion and dispatch model through to the terminal, including acceleration, braking, dwell, train lengths and traffic. Times are shown to one simulated second. Track remaining measures the path to the next timing point.</dd>
+    <dt>Try a change</dt><dd>Select a train and move Target speed. Both plans receive the change at the same simulation time. The optional speed restriction applies to km 18–22. Simulation speed controls playback only.</dd></dl>
+    <p lang="hi"><b>Delay comparison</b> में हर ट्रेन का फायदा या अतिरिक्त इंतज़ार देखें। ट्रेन चुनने पर ऊपर उसी का काउंटडाउन दिखता है। नया प्लान चुनने के लिए <b>Reset</b> दबाएँ।</p>
+    <p class="fine">Stations, distances and dispatch rules form a demonstration timetable. Space controls playback. Select a train marker in the diagram to follow that service.</p></dialog>
+</body></html>

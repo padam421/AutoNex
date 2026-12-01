@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111918"><title>Live hardware · KAVACH Railway Simulator</title>
+  <link rel="icon" href="data:,"><link rel="stylesheet" href="../css/pages/hardware-live.css">
+  <script defer src="../js/rail-lab/hardware-live.js"></script>
+</head>
+<body>
+  <header><div class="bar">
+    <a class="brand" href="rail-simulator.html" aria-label="KAVACH railway simulator"><svg viewBox="0 0 42 40" aria-hidden="true"><path d="M4 31 16 8h7L11 31Zm13 0 6-11 9-12h8L27 24l6 7h-9l-4-5-2 5Z" fill="currentColor"/></svg>KAVACH</a>
+    <nav aria-label="Simulator navigation"><a href="rail-simulator.html">Simulator</a><a href="rail-corridor.html">Corridor</a><a href="#telemetry" aria-current="page">Live hardware</a></nav>
+  </div></header>
+  <main>
+    <div class="title"><div><p class="kicker">RAILWAY SIMULATOR / TRAIN 19030</p><h1>Live hardware<span>.</span></h1></div>
+      <a class="button" href="#history">View history ↓</a></div>
+    <div id="connection" role="status" class="notice">Connecting to the laptop recorder…</div>
+    <div class="summary">
+      <div><small>Main ESP32</small><strong id="link">Connecting…</strong></div>
+      <div><small>Last sensor packet</small><strong id="last">Waiting</strong></div>
+      <div><small>Saved sensor packets</small><strong id="count">—</strong></div>
+      <div><small>ESP32-CAM</small><strong id="cam-status">Checking…</strong></div>
+    </div>
+    <section class="pair" aria-label="Distance trace and live video">
+      <article class="panel trend"><div class="panel-head"><h2>Obstacle distance</h2><span>HC-SR04</span></div>
+        <p class="measurement"><b id="range">—</b> <small>cm</small></p>
+        <svg id="chart" viewBox="0 0 600 100" preserveAspectRatio="none" role="img" aria-label="Distance over the most recent 60 seconds"></svg>
+        <div class="axis"><span>60 s ago</span><span id="chart-label">Waiting for samples</span><span>Now</span></div>
+      </article>
+      <article class="panel camera"><div class="panel-head"><h2>Onboard camera</h2><span id="video-badge">STANDBY</span></div>
+        <div class="screen"><img id="video" alt="Live view from the train camera" hidden><div id="cam-empty"><b id="cam-title">Waiting for camera</b><p id="cam-note">Checking the camera board over Wi-Fi.</p></div></div>
+        <a id="last-image" target="_blank" rel="noopener" hidden>Open last saved camera image ↗</a>
+      </article>
+    </section>
+    <section id="telemetry"><div class="section-head"><h2>Sensor readings</h2><span id="packet">Waiting for first packet</span></div>
+      <div id="cards" class="cards"><article class="card" id="wagon-card"><h3>Wagon button · ESP32-C3</h3><strong id="wagon-value">Waiting</strong><p id="wagon-note">Checking wagon Wi-Fi telemetry.</p></article></div></section>
+    <section id="history"><div class="section-head"><h2>Recorder history</h2><label>Show <select id="filter">
+      <option value="">All records</option><option value="sample">Main sensor packets</option><option value="wagon">Wagon button</option><option value="event">Connections &amp; gaps</option>
+      <option value="camera">Camera health</option><option value="frame">Camera images</option></select></label></div>
+      <div class="panel archive"><p class="archive-tip">Open a record for every value. Camera images are saved up to once per second while video is available.</p>
+        <div id="rows" aria-label="Saved records"></div>
+        <div class="paging"><button id="newest">Latest</button><span id="page-label"></span><button id="older">Older ↓</button></div>
+      </div></section>
+  </main>
+</body></html>

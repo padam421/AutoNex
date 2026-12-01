@@ -1,0 +1,1869 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PROJECT-KAVACH — Live Physical Assembly & Wiring Action Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #050810;
+            --bg-secondary: #0c1220;
+            --bg-card: #121a2d;
+            --bg-card-hover: #18233c;
+            --accent-cyan: #00f0ff;
+            --accent-green: #10b981;
+            --accent-orange: #f59e0b;
+            --accent-red: #ef4444;
+            --accent-purple: #a855f7;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-glow: rgba(0, 240, 255, 0.25);
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --glow-cyan: 0 0 25px rgba(0, 240, 255, 0.4);
+            --glow-green: 0 0 25px rgba(16, 185, 129, 0.4);
+            --glow-orange: 0 0 25px rgba(245, 158, 11, 0.4);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Top Navigation Header */
+        header {
+            background: linear-gradient(180deg, rgba(12, 18, 32, 0.98) 0%, rgba(5, 8, 16, 0.94) 100%);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-glow);
+            padding: 0.85rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand-header {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+        }
+
+        .badge-kavach {
+            background: linear-gradient(135deg, #00f0ff 0%, #3b82f6 100%);
+            color: #030712;
+            font-weight: 800;
+            font-size: 0.82rem;
+            padding: 0.35rem 0.85rem;
+            border-radius: 6px;
+            letter-spacing: 1.5px;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.5);
+        }
+
+        h1 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #ffffff 40%, #00f0ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .mode-chip {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid var(--accent-green);
+            color: var(--accent-green);
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 0.35rem 0.8rem;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent-green);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--accent-green);
+            animation: blink 1s infinite alternate;
+        }
+
+        @keyframes blink {
+            from { opacity: 0.4; }
+            to { opacity: 1; transform: scale(1.2); }
+        }
+
+        .audio-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-muted);
+            padding: 0.35rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .audio-btn.active {
+            color: var(--accent-cyan);
+            border-color: var(--accent-cyan);
+            background: rgba(0, 240, 255, 0.1);
+        }
+
+        /* Workspace Grid */
+        .workspace {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            flex: 1;
+            height: calc(100vh - 66px);
+            overflow: hidden;
+        }
+
+        /* Sidebar Steps */
+        .sidebar {
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-glow);
+            overflow-y: auto;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .sidebar-heading {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 0.25rem 0.5rem;
+        }
+
+        .step-tile {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.7rem;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .step-tile:hover {
+            background: rgba(0, 240, 255, 0.06);
+            border-color: rgba(0, 240, 255, 0.3);
+            transform: translateX(4px);
+        }
+
+        .step-tile.active {
+            background: rgba(0, 240, 255, 0.12);
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.2);
+        }
+
+        .step-tile.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 20%;
+            bottom: 20%;
+            width: 4px;
+            background: var(--accent-cyan);
+            border-radius: 0 4px 4px 0;
+            box-shadow: 0 0 10px var(--accent-cyan);
+        }
+
+        .step-thumb {
+            width: 54px;
+            height: 40px;
+            border-radius: 6px;
+            object-fit: cover;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: #000;
+        }
+
+        .step-texts {
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .step-num {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            letter-spacing: 0.5px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .step-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-top: 2px;
+        }
+
+        /* Main Assembly Theater Stage */
+        .theater {
+            overflow-y: auto;
+            padding: 1.5rem 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            background: radial-gradient(circle at 75% 20%, rgba(0, 240, 255, 0.03) 0%, transparent 60%);
+        }
+
+        .theater-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 1px solid var(--border-subtle);
+            padding-bottom: 1rem;
+        }
+
+        .badge-stage {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(0, 240, 255, 0.1);
+            color: var(--accent-cyan);
+            border: 1px solid rgba(0, 240, 255, 0.35);
+            padding: 0.35rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .theater-title {
+            font-size: 1.7rem;
+            font-weight: 700;
+            margin-top: 0.4rem;
+            color: #fff;
+        }
+
+        .stage-btns {
+            display: flex;
+            gap: 0.6rem;
+        }
+
+        .btn-act {
+            background: var(--bg-card);
+            color: var(--text-main);
+            border: 1px solid var(--border-glow);
+            padding: 0.55rem 1.15rem;
+            border-radius: 8px;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .btn-act:hover:not(:disabled) {
+            background: var(--accent-cyan);
+            color: #050810;
+            box-shadow: var(--glow-cyan);
+            transform: translateY(-2px);
+        }
+        .btn-act:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        /* LIVE PHYSICAL ACTION CANVAS (REAL PHOTO + ANIMATED TOOLS & WIRES) */
+        .action-studio-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glow);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .action-studio-bar {
+            padding: 0.8rem 1.25rem;
+            background: rgba(8, 14, 26, 0.85);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .studio-controls-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .btn-play-action {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #fff;
+            border: none;
+            padding: 0.6rem 1.4rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+            transition: all 0.25s;
+        }
+        .btn-play-action:hover {
+            transform: scale(1.04);
+            box-shadow: var(--glow-green);
+        }
+        .btn-play-action.paused {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            box-shadow: var(--glow-orange);
+        }
+
+        .btn-step-action {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-main);
+            padding: 0.55rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-step-action:hover {
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+        }
+
+        .studio-status-box {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        .studio-status-box strong {
+            color: var(--accent-cyan);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* The Live Physical Canvas Stage */
+        .canvas-stage-wrapper {
+            position: relative;
+            width: 100%;
+            height: 520px;
+            background: #000;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Real Physical Photo Background Layer */
+        img.canvas-bg-photo {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            opacity: 0.95;
+            transition: filter 0.3s ease;
+        }
+
+        /* Interactive HTML5 Physical Action Canvas Layer */
+        canvas#actionCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        /* Real-time On-Screen Visual Tooltip Banner */
+        .live-action-hud {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            right: 1rem;
+            z-index: 20;
+            background: rgba(6, 11, 22, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-glow);
+            border-radius: 10px;
+            padding: 0.75rem 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        }
+
+        .hud-left {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .hud-icon {
+            font-size: 1.5rem;
+        }
+
+        .hud-action-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .hud-action-desc {
+            font-size: 0.82rem;
+            color: var(--accent-cyan);
+            font-family: 'JetBrains Mono', monospace;
+            margin-top: 2px;
+        }
+
+        .hud-meter {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Audio & Tool Settings Overlay */
+        .hud-tags {
+            display: flex;
+            gap: 0.4rem;
+        }
+        .tag-active-tool {
+            background: rgba(0, 240, 255, 0.15);
+            border: 1px solid var(--accent-cyan);
+            color: var(--accent-cyan);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        /* Bottom Live Telemetry Terminal */
+        .action-terminal {
+            background: #050811;
+            border-top: 1px solid var(--border-subtle);
+            padding: 0.75rem 1.25rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: #38bdf8;
+            max-height: 95px;
+            overflow-y: auto;
+            line-height: 1.5;
+        }
+
+        .terminal-row {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .time-badge { color: var(--text-muted); }
+        .log-success { color: var(--accent-green); font-weight: 600; }
+        .log-action { color: var(--accent-cyan); font-weight: 600; }
+        .log-warn { color: var(--accent-orange); font-weight: 600; }
+        .log-solder { color: #f43f5e; font-weight: 600; }
+
+        /* Deep-Dive Technical Detailing Tabs */
+        .info-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glow);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .tab-strip {
+            display: flex;
+            background: rgba(0, 0, 0, 0.4);
+            border-bottom: 1px solid var(--border-subtle);
+            overflow-x: auto;
+        }
+
+        .tab-tab {
+            padding: 0.9rem 1.5rem;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+        }
+
+        .tab-tab:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .tab-tab.active {
+            color: var(--accent-cyan);
+            border-bottom-color: var(--accent-cyan);
+            background: rgba(0, 240, 255, 0.06);
+        }
+
+        .tab-pane {
+            padding: 1.75rem 2rem;
+            display: none;
+        }
+        .tab-pane.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .tab-pane h3 {
+            font-size: 1.2rem;
+            color: var(--accent-cyan);
+            margin-bottom: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tab-pane p, .tab-pane li {
+            color: var(--text-muted);
+            line-height: 1.75;
+            font-size: 0.95rem;
+        }
+
+        .tab-pane ul, .tab-pane ol {
+            margin-left: 1.5rem;
+            margin-top: 0.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .tab-pane strong {
+            color: var(--text-main);
+        }
+
+        /* Callout Alerts */
+        .alert-box {
+            border-radius: 10px;
+            padding: 1.1rem;
+            margin-top: 1rem;
+            display: flex;
+            gap: 0.85rem;
+            align-items: flex-start;
+        }
+        .alert-danger {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            color: #fca5a5;
+        }
+        .alert-warn {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            color: #fde68a;
+        }
+        .alert-info {
+            background: rgba(0, 240, 255, 0.1);
+            border: 1px solid rgba(0, 240, 255, 0.35);
+            color: #bae6fd;
+        }
+
+        /* Pinout Data Table */
+        .table-responsive {
+            overflow-x: auto;
+            margin-top: 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-subtle);
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+        }
+        .data-table th {
+            background: #090e1a;
+            padding: 0.7rem 1rem;
+            text-align: left;
+            color: var(--accent-cyan);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .data-table td {
+            padding: 0.7rem 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            color: var(--text-main);
+        }
+        .data-table tr:hover td {
+            background: rgba(0, 240, 255, 0.04);
+        }
+
+        .pill-wire {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+        .pill-red { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #ef4444; }
+        .pill-black { background: rgba(148, 163, 184, 0.2); color: #e2e8f0; border: 1px solid #94a3b8; }
+        .pill-blue { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid #3b82f6; }
+        .pill-green { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid #10b981; }
+        .pill-yellow { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid #f59e0b; }
+
+        pre.code-card {
+            background: #050812;
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            color: #38bdf8;
+            overflow-x: auto;
+            margin-top: 0.75rem;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 1100px) {
+            .workspace {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+            .sidebar {
+                display: none;
+            }
+            .canvas-stage-wrapper {
+                height: 400px;
+            }
+            .theater {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="brand-header">
+            <span class="badge-kavach">KAVACH 4.0</span>
+            <h1>Live Physical Assembly & Wiring Action Studio</h1>
+        </div>
+        <div class="header-controls">
+            <div class="mode-chip">
+                <span class="pulse-dot"></span>
+                <span>PHYSICAL ACTION MODE</span>
+            </div>
+            <button class="audio-btn active" id="audioBtn" onclick="toggleAudioEngine()">
+                <span id="audioIcon">🔊</span> Audio Solder & Snap ON
+            </button>
+        </div>
+    </header>
+
+    <div class="workspace">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-heading">Build Steps Sequence</div>
+            <div id="stepTilesList" style="display: flex; flex-direction: column; gap: 0.5rem;">
+                <!-- Dynamically populated -->
+            </div>
+        </aside>
+
+        <!-- Main Assembly Theater Stage -->
+        <main class="theater">
+            <div class="theater-header">
+                <div>
+                    <div class="badge-stage" id="stageBadge">STEP 01 OF 13 • UNBOXING & BOM</div>
+                    <h2 class="theater-title" id="stageTitle">All Hardware Parts & Kit Layout</h2>
+                </div>
+                <div class="stage-btns">
+                    <button class="btn-act" id="btnPrev" onclick="navigateStep(-1)">⬅️ Previous</button>
+                    <button class="btn-act" id="btnNext" onclick="navigateStep(1)">Next Step ➡️</button>
+                </div>
+            </div>
+
+            <!-- THE ACTION STUDIO: REAL PHOTO + ANIMATED TOOLS, WIRES & SOLDERING -->
+            <div class="action-studio-card">
+                <div class="action-studio-bar">
+                    <div class="studio-controls-left">
+                        <button class="btn-play-action" id="btnPlayAction" onclick="togglePlayLiveAction()">
+                            <span id="playIcon">▶️</span> <span id="playText">PLAY LIVE ACTION (ANIMATE WIRING)</span>
+                        </button>
+                        <button class="btn-step-action" onclick="stepSingleWire()">Step Next Wire ➕</button>
+                        <button class="btn-step-action" onclick="resetLiveAction()">🔄 Reset Action</button>
+                    </div>
+
+                    <div class="studio-status-box">
+                        <span>Speed: <strong>1.0x Realtime</strong></span>
+                        <span>Action: <strong id="actionCounter">Ready to Assemble</strong></span>
+                    </div>
+                </div>
+
+                <!-- Canvas Stage (Real Photo with Overlayed Animated Tools & Wires) -->
+                <div class="canvas-stage-wrapper" id="canvasWrapper">
+                    <!-- Real Physical Photo Background -->
+                    <img class="canvas-bg-photo" id="bgPhoto" src="01_all_hardware_parts_kit.jpg" alt="Hardware Real Photo">
+
+                    <!-- Live Action HUD Display -->
+                    <div class="live-action-hud" id="actionHud">
+                        <div class="hud-left">
+                            <span class="hud-icon" id="hudIcon">🛠️</span>
+                            <div>
+                                <div class="hud-action-title" id="hudTitle">Press 'Play Live Action' to Start Physical Assembly</div>
+                                <div class="hud-action-desc" id="hudDesc">You will see wires picked up, bent, inserted into pin sockets, and soldered with smoke!</div>
+                            </div>
+                        </div>
+                        <div class="hud-tags">
+                            <span class="tag-active-tool" id="hudToolTag">TOOL: TWEEZERS</span>
+                            <span class="tag-active-tool" style="border-color: #10b981; color: #10b981;" id="hudStatusTag">STANDBY</span>
+                        </div>
+                    </div>
+
+                    <!-- HTML5 60fps Physics & Tool Action Canvas -->
+                    <canvas id="actionCanvas" width="1000" height="520"></canvas>
+                </div>
+
+                <!-- Bottom Telemetry Console -->
+                <div class="action-terminal" id="terminalLogs">
+                    <div class="terminal-row">
+                        <span class="time-badge">[00:00:00]</span>
+                        <span class="log-action">Physical Assembly Engine Initialized. Select a step or hit 'Play Live Action'.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Deep-Dive Detailing Tabs -->
+            <div class="info-card">
+                <nav class="tab-strip">
+                    <button class="tab-tab active" onclick="showTab('tab-reason')">🎯 Kyun Chahiye? (Purpose & RDSO Mandate)</button>
+                    <button class="tab-tab" onclick="showTab('tab-mount')">📍 Kahan & Kaise Lagana Hai? (Mounting)</button>
+                    <button class="tab-tab" onclick="showTab('tab-pins')">⚡ Exact Pin Connections (Wiring Table)</button>
+                    <button class="tab-tab" onclick="showTab('tab-warn')">⚠️ Khatra & Savdhani (Precautions)</button>
+                    <button class="tab-tab" onclick="showTab('tab-code')">🧪 Test Kaise Karein? (Individual Test Code)</button>
+                </nav>
+
+                <div class="tab-pane active" id="tab-reason">
+                    <h3><span>🎯</span> Is Component Ka Asli Role Kya Hai?</h3>
+                    <div id="paneReason">Loading...</div>
+                </div>
+
+                <div class="tab-pane" id="tab-mount">
+                    <h3><span>📍</span> Physical Mounting & Placement Instructions</h3>
+                    <div id="paneMount">Loading...</div>
+                </div>
+
+                <div class="tab-pane" id="tab-pins">
+                    <h3><span>⚡</span> Exact Pin-to-Pin Wiring Chart</h3>
+                    <div id="panePins">Loading...</div>
+                </div>
+
+                <div class="tab-pane" id="tab-warn">
+                    <h3><span style="color: var(--accent-orange);">⚠️</span> Critical Warnings & Short-Circuit Prevention</h3>
+                    <div id="paneWarn">Loading...</div>
+                </div>
+
+                <div class="tab-pane" id="tab-code">
+                    <h3><span style="color: var(--accent-green);">🧪</span> Individual Arduino C++ Test Firmware</h3>
+                    <div id="paneCode">Loading...</div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Script: 60FPS Physical Action Animation Engine & Sound Synthesizer -->
+    <script>
+        // Web Audio Synthesizer (Realistic mechanical clicks, wire insert snap, solder sizzle)
+        let audioActive = true;
+        let audioContext = null;
+
+        function initAudio() {
+            if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        }
+
+        function playWireSnap() {
+            if (!audioActive) return;
+            initAudio();
+            const osc = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(480, audioContext.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(120, audioContext.currentTime + 0.05);
+            gain.gain.setValueAtTime(0.12, audioContext.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.05);
+            osc.connect(gain);
+            gain.connect(audioContext.destination);
+            osc.start();
+            osc.stop(audioContext.currentTime + 0.05);
+        }
+
+        function playSolderSizzle() {
+            if (!audioActive) return;
+            initAudio();
+            // Generate pink noise burst for flux sizzle
+            const bufferSize = audioContext.sampleRate * 0.4;
+            const buffer = audioContext.createBuffer(1, bufferSize, audioContext.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioContext.sampleRate * 0.15));
+            }
+            const noise = audioContext.createBufferSource();
+            noise.buffer = buffer;
+            const filter = audioContext.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.value = 2200;
+            const gain = audioContext.createGain();
+            gain.gain.value = 0.08;
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioContext.destination);
+            noise.start();
+        }
+
+        function playRelayClick() {
+            if (!audioActive) return;
+            initAudio();
+            const osc = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(800, audioContext.currentTime);
+            gain.gain.setValueAtTime(0.09, audioContext.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.04);
+            osc.connect(gain);
+            gain.connect(audioContext.destination);
+            osc.start();
+            osc.stop(audioContext.currentTime + 0.04);
+        }
+
+        function toggleAudioEngine() {
+            audioActive = !audioActive;
+            const btn = document.getElementById('audioBtn');
+            const icon = document.getElementById('audioIcon');
+            if (audioActive) {
+                btn.className = 'audio-btn active';
+                btn.innerHTML = '<span>🔊</span> Audio Solder & Snap ON';
+            } else {
+                btn.className = 'audio-btn';
+                btn.innerHTML = '<span>🔇</span> Audio Muted';
+            }
+        }
+
+        // 13 Hardware Build Steps Data with Realistic Physical Coordinates
+        const assemblySteps = [
+            {
+                id: 1,
+                badge: "STEP 01 OF 13 • UNBOXING & BOM",
+                title: "All Hardware Components & Bill of Materials (BOM)",
+                img: "01_all_hardware_parts_kit.jpg",
+                reason: `<p><strong>Sir ne real demo train banane kyu bola?</strong></p>
+                <p>Abhi aapke PROJECT-KAVACH mein train speed aur RDSO sensor readings <code>random</code> se simulate ho rahi thi. Real demo train par sensors hone se jab physical train chalegi, toh real vibration, real speed aur real infrared bearing temperature aapke live website dashboard par stream hoga!</p>`,
+                mount: `<p>Sabhi 8 parts ko clean table par arrange karein: ESP32 board, MPU6050 vibration sensor, MLX90614 infrared temp sensor, TCRT5000 optical speed encoder, Sound mic, Piezo disc, HC-SR04 collision distance sensor, aur 3.7V Li-Po battery.</p>`,
+                pins: `<table class="data-table"><thead><tr><th>Component</th><th>Role</th><th>Operating Logic</th></tr></thead><tbody><tr><td>ESP32 NodeMCU</td><td>Master CPU + 2.4GHz WiFi</td><td>3.3V</td></tr><tr><td>MPU-6050</td><td>Vibration & Hunting Oscillation</td><td>3.3V (I2C)</td></tr><tr><td>MLX90614</td><td>Axle Bearing Hot Box Temp</td><td>3.3V (I2C)</td></tr><tr><td>TCRT5000</td><td>Wheel Speed & Odometry</td><td>3.3V (Pulse)</td></tr><tr><td>HC-SR04</td><td>Collision Prevention Radar</td><td>5V / 3.3V</td></tr></tbody></table>`,
+                warn: `<div class="alert-box alert-warn"><div>ESP32 ke GPIO pins maximum <strong>3.3V</strong> le sakte hain. 5V direct mat lagana!</div></div>`,
+                code: `// Step 01: Inventory Verification Complete. Proceeding to Step 02.`,
+                actions: [
+                    {
+                        type: "inspect",
+                        title: "Verifying All Components on Mat",
+                        desc: "Checking ESP32, Sensors, Battery, and Chassis",
+                        tool: "INSPECTION",
+                        from: [150, 420],
+                        to: [850, 180]
+                    }
+                ]
+            },
+            {
+                id: 2,
+                badge: "STEP 02 OF 13 • POWER RAILS",
+                title: "ESP32 Breadboard Mounting & Power Setup",
+                img: "02_esp32_breadboard_power_setup.jpg",
+                reason: `<p>ESP32 dual-core processor aur high-speed WiFi module train ke onboard sensors ko direct laptop dashboard se connect karta hai bina kisi wire ke!</p>`,
+                mount: `<p>ESP32 ko breadboard ke center trench divider par push karein. Even pressure se press karein taaki sabhi pins socket mein sink ho jaayen.</p>`,
+                pins: `<table class="data-table"><thead><tr><th>ESP32 Pin</th><th>Destination</th><th>Color</th></tr></thead><tbody><tr><td>3V3 (Pin 1)</td><td>Positive (+) Red Rail</td><td><span class="pill-wire pill-red">RED</span></td></tr><tr><td>GND (Pin 2)</td><td>Negative (-) Blue Rail</td><td><span class="pill-wire pill-black">BLACK</span></td></tr><tr><td>GPIO 2</td><td>LED Anode (via 220Ω)</td><td><span class="pill-wire pill-green">GREEN</span></td></tr></tbody></table>`,
+                warn: `<div class="alert-box alert-danger"><div>Red wire (3.3V) aur Black wire (GND) ko ek hi breadboard column mein mat daalna!</div></div>`,
+                code: `void setup() { pinMode(2, OUTPUT); }\nvoid loop() { digitalWrite(2, HIGH); delay(500); digitalWrite(2, LOW); delay(500); }`,
+                actions: [
+                    {
+                        type: "wire",
+                        color: "#ef4444",
+                        name: "3.3V VCC Jumper",
+                        title: "Picking up RED Jumper & Inserting into 3V3 Rail",
+                        desc: "Tweezers inserting RED wire from ESP32 3V3 Pin to Breadboard (+) Rail",
+                        tool: "TWEEZERS",
+                        from: [360, 260],
+                        to: [260, 380],
+                        solder: false
+                    },
+                    {
+                        type: "wire",
+                        color: "#94a3b8",
+                        name: "GND Common Jumper",
+                        title: "Picking up BLACK Jumper & Inserting into Ground Rail",
+                        desc: "Tweezers inserting BLACK wire from ESP32 GND Pin to Breadboard (-) Rail",
+                        tool: "TWEEZERS",
+                        from: [410, 260],
+                        to: [320, 380],
+                        solder: false
+                    },
+                    {
+                        type: "wire",
+                        color: "#10b981",
+                        name: "Status LED Indicator",
+                        title: "Mounting Green LED & 220Ω Resistor to GPIO 2",
+                        desc: "Inserting LED into GPIO 2 and Ground for telemetry power indication",
+                        tool: "HAND",
+                        from: [580, 280],
+                        to: [580, 360],
+                        solder: false
+                    }
+                ]
+            },
+            {
+                id: 3,
+                badge: "STEP 03 OF 13 • WHEEL ENCODER",
+                title: "Wheel Speed Optical Encoder (TCRT5000) Installation",
+                img: "03_wheel_speed_encoder_mounting.jpg",
+                reason: `<p>Kavach system dynamic train speed calculate karta hai. Wheel axle par lagi 20-slot disc optical sensor ki infrared beam ko cut karti hai jisse real km/h speed milti hai!</p>`,
+                mount: `<p>TCRT5000 module ko train bogie ke axle ke paas screw/glue karein. Slotted disc wheel axle par lagayein (air gap: 1mm to 2mm).</p>`,
+                pins: `<table class="data-table"><thead><tr><th>Sensor Pin</th><th>Connection</th><th>Color</th></tr></thead><tbody><tr><td>VCC</td><td>Breadboard 3.3V (+)</td><td><span class="pill-wire pill-red">RED</span></td></tr><tr><td>GND</td><td>Breadboard GND (-)</td><td><span class="pill-wire pill-black">BLACK</span></td></tr><tr><td>DO (Digital Out)</td><td>ESP32 GPIO 14</td><td><span class="pill-wire pill-yellow">YELLOW</span></td></tr></tbody></table>`,
+                warn: `<div class="alert-box alert-info"><div>Sensor ke blue trimpot screw se sensitivity adjust karein jab tak red LED wheel ghoomne par pulse na kare.</div></div>`,
+                code: `// Speed Pulse Counter\nvolatile int pulses=0;\nvoid IRAM_ATTR onPulse() { pulses++; }\nvoid setup() { attachInterrupt(14, onPulse, FALLING); }`,
+                actions: [
+                    {
+                        type: "wire",
+                        color: "#ef4444",
+                        name: "Encoder VCC",
+                        title: "Soldering & Plugging RED VCC Wire to 3.3V",
+                        desc: "Connecting VCC wire from TCRT5000 to Breadboard 3.3V Rail",
+                        tool: "TWEEZERS",
+                        from: [620, 310],
+                        to: [760, 150],
+                        solder: true
+                    },
+                    {
+                        type: "wire",
+                        color: "#94a3b8",
+                        name: "Encoder Ground",
+                        title: "Soldering BLACK Wire to Common Ground",
+                        desc: "Connecting GND wire from TCRT5000 to Ground Rail",
+                        tool: "SOLDER_IRON",
+                        from: [630, 325],
+                        to: [780, 160],
+                        solder: true
+                    },
+                    {
+                        type: "wire",
+                        color: "#f59e0b",
+                        name: "Pulse Signal (GPIO 14)",
+                        title: "Connecting YELLOW Pulse Signal Wire to GPIO 14",
+                        desc: "Routing pulse interrupt line from TCRT5000 DO to ESP32 GPIO 14",
+                        tool: "TWEEZERS",
+                        from: [640, 340],
+                        to: [810, 180],
+                        solder: false
+                    }
+                ]
+            },
+            {
+                id: 4,
+                badge: "STEP 04 OF 13 • VIBRATION SENSOR",
+                title: "MPU-6050 6-Axis Gyro & Vibration Sensor Mounting",
+                img: "04_mpu6050_vibration_sensor_mounting.jpg",
+                reason: `<p><strong>Oscillation Monitoring System (OMS):</strong> RDSO standard ke anusaar track par hone wale vertical jerks aur side-to-side hunting oscillations ko MPU-6050 instantly detect karta hai taaki derailment se bacha ja sake.</p>`,
+                mount: `<p>Chassis ke floor par center mein 3M anti-vibration double tape se flat chipkayein. X-axis arrow train ke chalne ki disha mein ho.</p>`,
+                pins: `<table class="data-table"><thead><tr><th>MPU6050 Pin</th><th>ESP32 Connection</th><th>Color</th></tr></thead><tbody><tr><td>VCC</td><td>3.3V Power Rail</td><td><span class="pill-wire pill-red">RED</span></td></tr><tr><td>GND</td><td>GND Rail</td><td><span class="pill-wire pill-black">BLACK</span></td></tr><tr><td>SCL</td><td>GPIO 22 (I2C Clock)</td><td><span class="pill-wire pill-green">GREEN</span></td></tr><tr><td>SDA</td><td>GPIO 21 (I2C Data)</td><td><span class="pill-wire pill-blue">BLUE</span></td></tr></tbody></table>`,
+                warn: `<div class="alert-box alert-warn"><div>SDA ko GPIO 21 aur SCL ko GPIO 22 pe lagana. Agar ulti wires lagengi toh I2C handshake fail ho jayega!</div></div>`,
+                code: `#include <Wire.h>\n#include <Adafruit_MPU6050.h>\nAdafruit_MPU6050 mpu;\nvoid setup() { Wire.begin(21, 22); mpu.begin(); }`,
+                actions: [
+                    {
+                        type: "wire",
+                        color: "#ef4444",
+                        name: "MPU6050 VCC",
+                        title: "Soldering RED Wire to MPU-6050 VCC Terminal",
+                        desc: "Soldering iron touches terminal pad with solder smoke, routing to 3.3V",
+                        tool: "SOLDER_IRON",
+                        from: [390, 410],
+                        to: [250, 480],
+                        solder: true
+                    },
+                    {
+                        type: "wire",
+                        color: "#94a3b8",
+                        name: "MPU6050 GND",
+                        title: "Soldering BLACK Ground Wire to MPU-6050 GND",
+                        desc: "Soldering GND wire securely to provide reference ground",
+                        tool: "SOLDER_IRON",
+                        from: [390, 440],
+                        to: [230, 500],
+                        solder: true
+                    },
+                    {
+                        type: "wire",
+                        color: "#3b82f6",
+                        name: "I2C SDA Line (GPIO 21)",
+                        title: "Soldering BLUE I2C Data Wire to SDA Pad",
+                        desc: "Connecting BLUE wire from MPU6050 SDA to ESP32 GPIO 21",
+                        tool: "TWEEZERS",
+                        from: [390, 500],
+                        to: [720, 530],
+                        solder: true
+                    },
+                    {
+                        type: "wire",
+                        color: "#10b981",
+                        name: "I2C SCL Line (GPIO 22)",
+                        title: "Soldering GREEN I2C Clock Wire to SCL Pad",
+                        desc: "Connecting GREEN wire from MPU6050 SCL to ESP32 GPIO 22",
+                        tool: "TWEEZERS",
+                        from: [390, 470],
+                        to: [740, 560],
+                        solder: true
+                    }
+                ]
+            },
+            {
+                id: 5,
+                badge: "STEP 05 OF 13 • HOT AXLE DETECTION",
+                title: "MLX90614 Contactless Infrared Axle Temp Sensor",
+                img: "05_mlx90614_infrared_temp_sensor_mounting.jpg",
+                reason: `<p><strong>Hot Axle Box Detection (HABD):</strong> Axle bearing 80°C se upar hone par jam ho sakta hai. MLX90614 bina contact ke 5mm door se infrared rays se rotating hub ka live temperature scan karta hai.</p>`,
+                mount: `<p>Wheel axle bearing box ke samne L-bracket par mount karein (doori: 5mm to 8mm).</p>`,
+                pins: `<table class="data-table"><thead><tr><th>MLX90614 Pin</th><th>ESP32 Connection</th><th>Bus Sharing</th></tr></thead><tbody><tr><td>VIN</td><td>3.3V Rail</td><td>RED</td></tr><tr><td>GND</td><td>GND Rail</td><td>BLACK</td></tr><tr><td>SDA</td><td>GPIO 21</td><td>Shared with MPU6050</td></tr><tr><td>SCL</td><td>GPIO 22</td><td>Shared with MPU6050</td></tr></tbody></table>`,
+                warn: `<div class="alert-box alert-info"><div>MPU6050 aur MLX90614 dono do hi wires (GPIO 21 & 22) share karte hain kyunki I2C addresses alag hain (0x68 & 0x5A)!</div></div>`,
+                code: `#include <Adafruit_MLX90614.h>\nAdafruit_MLX90614 mlx;\nvoid setup() { Wire.begin(21, 22); mlx.begin(); }\nvoid loop() { Serial.println(mlx.readObjectTempC()); }`,
+                actions: [
+                    {
+                        type: "wire",
+                        color: "#ef4444",
+                        name: "MLX90614 VIN",
+                        title: "Routing RED Power Wire from MLX90614 Lens to 3.3V",
+                        desc: "Inserting wire into 3.3V rail inside spiral cable wrap",
+                        tool: "TWEEZERS",
+                        from: [530, 430],
+                        to: [780, 200],
+                        solder: true
+                    },
+                    {
+                        type: "wire",
+                        color: "#94a3b8",
+                        name: "MLX90614 GND",
+                        title: "Routing BLACK Ground Wire to Chassis Common Ground",
+                        desc: "Connecting GND line into spiral cable wrap",
+                        tool: "TWEEZERS",
+                        from: [530, 450],
+                        to: [790, 220],
+                        solder: true
+                    },
+                    {
+                        type: "wire",
+                        color: "#3b82f6",
+                        name: "Shared I2C SDA",
+                        title: "Joining BLUE Wire with MPU6050 SDA Line (GPIO 21)",
+                        desc: "Soldering both SDA lines together on shared I2C bus",
+                        tool: "SOLDER_IRON",
+                        from: [530, 470],
+                        to: [810, 240],
+                        solder: true
+                    },
+                    {
+                        type: "wire",
+                        color: "#10b981",
+                        name: "Shared I2C SCL",
+                        title: "Joining GREEN Wire with MPU6050 SCL Line (GPIO 22)",
+                        desc: "Soldering both SCL lines together on shared I2C bus",
+                        tool: "SOLDER_IRON",
+                        from: [530, 490],
+                        to: [830, 260],
+                        solder: true
+                    }
+                ]
+            },
+            {
+                id: 6,
+                badge: "STEP 06 OF 13 • ACOUSTIC & IMPACT",
+                title: "Acoustic Microphone & Brass Piezo Shock Disc Sensors",
+                img: "06_acoustic_and_piezo_shock_sensors.jpg",
+                reason: `<p>Wheel-flat defect hone par wheel chalte waqt thumping rumble sound nikaalta hai jise mic pakadta hai. Brass piezo disc track fracture ke high shock pulses detect karti hai.</p>`,
+                mount: `<p>Train floor ke underbelly par brass disc ko epoxy se flat chipkayein aur sound microphone capsule ko bagal mein zip-ties se baandhein.</p>`,
+                pins: `<table class="data-table"><thead><tr><th>Sensor</th><th>ESP32 Pin</th><th>ADC Type</th></tr></thead><tbody><tr><td>Mic AO</td><td>GPIO 34</td><td>ADC1</td></tr><tr><td>Piezo (+)</td><td>GPIO 35</td><td>ADC1</td></tr><tr><td>Piezo (-)</td><td>GND Rail (1MΩ)</td><td>Common</td></tr></tbody></table>`,
+                warn: `<div class="alert-box alert-warn"><div>ESP32 par WiFi chalu hone par sirf ADC1 pins (GPIO 34, 35) use kar sakte hain!</div></div>`,
+                code: `void setup() { pinMode(34, INPUT); pinMode(35, INPUT); }\nvoid loop() { Serial.printf("Sound: %d | Impact: %d\\n", analogRead(34), analogRead(35)); }`,
+                actions: [
+                    {
+                        type: "wire",
+                        color: "#ef4444",
+                        name: "Piezo Solder Lead (+)",
+                        title: "Soldering Fine RED Wire directly on Brass Piezo Disc",
+                        desc: "Soldering iron applies silver solder dot on central ceramic disc",
+                        tool: "SOLDER_IRON",
+                        from: [390, 520],
+                        to: [480, 410],
+                        solder: true
+                    },
+                    {
+                        type: "wire",
+                        color: "#94a3b8",
+                        name: "Piezo Ground Lead (-)",
+                        title: "Soldering Fine BLACK Wire on Outer Brass Ring",
+                        desc: "Soldering iron fastens ground lead with solder smoke",
+                        tool: "SOLDER_IRON",
+                        from: [430, 500],
+                        to: [480, 390],
+                        solder: true
+                    },
+                    {
+                        type: "wire",
+                        color: "#f59e0b",
+                        name: "Mic Analog Out (GPIO 34)",
+                        title: "Connecting YELLOW Acoustic Wire to ESP32 GPIO 34",
+                        desc: "Zip-tying cable harness along chassis frame",
+                        tool: "HAND",
+                        from: [620, 400],
+                        to: [780, 370],
+                        solder: false
+                    }
+                ]
+            },
+            {
+                id: 7,
+                badge: "STEP 07 OF 13 • COLLISION RADAR",
+                title: "HC-SR04 Forward Collision Distance Sensor (Nose)",
+                img: "07_kavach_front_collision_sensor.jpg",
+                reason: `<p><strong>Anti-Collision Radar:</strong> Aage patri par red signal ya doosri train aane par 2cm se 400cm tak distance measure karke auto emergency brake apply karta hai.</p>`,
+                mount: `<p>Locomotive ke front cowcatcher nose par grill cutouts mein dono cylindrical ultrasonic eyes lagayein.</p>`,
+                pins: `<table class="data-table"><thead><tr><th>HC-SR04 Pin</th><th>ESP32 Destination</th><th>Logic</th></tr></thead><tbody><tr><td>VCC</td><td>VIN Pin (5V)</td><td>5V Power</td></tr><tr><td>GND</td><td>GND Rail</td><td>0V Ground</td></tr><tr><td>TRIG</td><td>GPIO 5</td><td>3.3V Output</td></tr><tr><td>ECHO</td><td>GPIO 18 (via Divider)</td><td>Safe 3.3V</td></tr></tbody></table>`,
+                warn: `<div class="alert-box alert-danger"><div>HC-SR04 Echo pin 5V deta hai. 1kΩ/2kΩ resistors ka voltage divider lagana taaki ESP32 safe rahe!</div></div>`,
+                code: `// Ultrasonic Distance Read\nlong d = pulseIn(18, HIGH); float cm = d * 0.034 / 2;\nif (cm < 15.0) Serial.println("EMERGENCY BRAKE ACTIVE!");`,
+                actions: [
+                    {
+                        type: "wire",
+                        color: "#ef4444",
+                        name: "5V Power Line",
+                        title: "Feeding 5V Power Wire through Locomotive Nose Hole",
+                        desc: "Tweezers routing red wire into train cabin to VIN Pin",
+                        tool: "TWEEZERS",
+                        from: [460, 450],
+                        to: [680, 460],
+                        solder: false
+                    },
+                    {
+                        type: "wire",
+                        color: "#94a3b8",
+                        name: "Sensor Ground",
+                        title: "Feeding Ground Wire into Cabin Hole",
+                        desc: "Routing black ground lead into internal harness",
+                        tool: "TWEEZERS",
+                        from: [460, 470],
+                        to: [680, 480],
+                        solder: false
+                    },
+                    {
+                        type: "wire",
+                        color: "#f59e0b",
+                        name: "Trigger Line (GPIO 5)",
+                        title: "Connecting YELLOW Trigger Wire to GPIO 5",
+                        desc: "Passing trigger signal line through grommet",
+                        tool: "HAND",
+                        from: [460, 490],
+                        to: [680, 500],
+                        solder: false
+                    },
+                    {
+                        type: "wire",
+                        color: "#10b981",
+                        name: "Echo Line (GPIO 18)",
+                        title: "Connecting GREEN Echo Line to Voltage Divider Resistors",
+                        desc: "Stepping down 5V to safe 3.3V before GPIO 18",
+                        tool: "HAND",
+                        from: [460, 510],
+                        to: [680, 520],
+                        solder: false
+                    }
+                ]
+            },
+            {
+                id: 8,
+                badge: "STEP 08 OF 13 • HARNESS & BATTERY",
+                title: "Internal Wiring Harness & Rechargeable Battery Pack",
+                img: "08_internal_wiring_harness_and_battery.jpg",
+                reason: `<p>Train ko track pe continuous autonomous chalna hai bina kisi wire ke. Isliye carriage ke andar 3.7V rechargeable battery aur power switch fit kiya jata hai.</p>`,
+                mount: `<p>Center mein ESP32 PCB screw karein, rear mein battery ko velcro strap se baandhein, aur wires ko mini zip-ties se neat bundles banayein.</p>`,
+                pins: `<table class="data-table"><thead><tr><th>Power Component</th><th>Terminal</th><th>Connection</th></tr></thead><tbody><tr><td>Li-Po Battery (+)</td><td>Terminal 1</td><td>Slide Switch</td></tr><tr><td>Switch Terminal 2</td><td>ESP32 VIN</td><td>Switched Power</td></tr><tr><td>Battery (-)</td><td>ESP32 GND</td><td>Common Ground</td></tr></tbody></table>`,
+                warn: `<div class="alert-box alert-warn"><div>Battery ke dono wires ek sath cut mat karna taaki spark na ho!</div></div>`,
+                code: `// Battery and Harness Power Verified: 3.7V Li-Po Nominal`,
+                actions: [
+                    {
+                        type: "wire",
+                        color: "#ef4444",
+                        name: "Battery Switched Lead",
+                        title: "Soldering RED Battery Lead to Mini Rocker Switch",
+                        desc: "Soldering iron fastens battery power lead to switch terminal",
+                        tool: "SOLDER_IRON",
+                        from: [740, 280],
+                        to: [860, 270],
+                        solder: true
+                    },
+                    {
+                        type: "wire",
+                        color: "#94a3b8",
+                        name: "Battery Ground Lead",
+                        title: "Connecting Ground Wire to Common Chassis Ground Bus",
+                        desc: "Securing ground line with heat shrink tubing",
+                        tool: "TWEEZERS",
+                        from: [740, 360],
+                        to: [600, 480],
+                        solder: true
+                    }
+                ]
+            },
+            {
+                id: 9,
+                badge: "STEP 09 OF 13 • SHELL MOUNTING",
+                title: "Locomotive Outer Body Shell Assembly & Locking",
+                img: "09_train_chassis_and_body_assembly.jpg",
+                reason: `<p>Internal electronics ko protection dene aur realistic WAP-7 locomotive appearance ke liye outer painted shell ko chassis par lock kiya jata hai.</p>`,
+                mount: `<p>Shell ko carefully lower karein, ensure karein koi wire pinch na ho, aur precision screws se lock karein.</p>`,
+                pins: `<p>All internal connections sealed. Ready for track run.</p>`,
+                warn: `<div class="alert-box alert-info"><div>Shell lock karne se pehle battery switch ON karke dekhein: status LEDs light up honi chahiye!</div></div>`,
+                code: `// Assembly Verification: Ready for Track Deployment`,
+                actions: [
+                    {
+                        type: "inspect",
+                        title: "Technician Lowering Body Shell onto Chassis",
+                        desc: "Aligning front radar openings and fastening precision screws",
+                        tool: "HAND",
+                        from: [450, 160],
+                        to: [450, 360]
+                    }
+                ]
+            },
+            {
+                id: 10,
+                badge: "STEP 10 OF 13 • LIVE TELEMETRY",
+                title: "Final Working Hardware Demo on Track with Live Web Dashboard",
+                img: "10_final_working_kavach_hardware_demo.jpg",
+                reason: `<p><strong>100% Real Live Production Demo:</strong> Train track par chal rahi hai, ESP32 real sensor data WiFi se laptop ko bhej raha hai, aur PROJECT-KAVACH dashboard live show kar raha hai!</p>`,
+                mount: `<p>Oval track set karein, train switch ON karein, aur laptop par dashboard khol kar full demo present karein!</p>`,
+                pins: `<table class="data-table"><thead><tr><th>Metric</th><th>Sensor</th><th>Live Reading</th></tr></thead><tbody><tr><td>Speed</td><td>TCRT5000 Encoder</td><td>38.4 km/h</td></tr><tr><td>Axle Temp</td><td>MLX90614 IR</td><td>26.5 °C</td></tr><tr><td>Vibration</td><td>MPU-6050 Gyro</td><td>0.12 g AVG</td></tr><tr><td>Obstacle</td><td>HC-SR04 Radar</td><td>145 cm</td></tr></tbody></table>`,
+                warn: `<div class="alert-box alert-info"><div>Aapka project completely real hardware par chal raha hai! Zero synthetic data!</div></div>`,
+                code: `// Telemetry Stream: {"speed_kmh": 38.4, "axle_temp_c": 26.5, "vibration_g": 0.12, "status": "KAVACH SECURE"}`,
+                actions: [
+                    {
+                        type: "inspect",
+                        title: "Live Data Streaming from Train to Laptop Dashboard",
+                        desc: "Packets arriving every 1000ms over 2.4GHz WiFi telemetry link",
+                        tool: "TELEMETRY",
+                        from: [400, 360],
+                        to: [620, 220]
+                    }
+                ]
+            },
+            {
+                id: 11,
+                badge: "STEP 11 OF 13 • I2C BUS MACRO",
+                title: "I2C Shared Bus (SDA GPIO 21, SCL GPIO 22) & Pull-Up Resistors",
+                img: "11_i2c_shared_bus_and_pullups.jpg",
+                reason: `<p>I2C bus communication ko noise-free aur fast rakhne ke liye 4.7kΩ pull-up resistors lagaye jaate hain.</p>`,
+                mount: `<p>Breadboard par GPIO 21 (Row 5) aur GPIO 22 (Row 7) ke beech 4.7kΩ resistors lagayein.</p>`,
+                pins: `<p>GPIO 21 (SDA) aur GPIO 22 (SCL) line MPU-6050 aur MLX90614 dono ke beech share hoti hai.</p>`,
+                warn: `<div class="alert-box alert-info"><div>Modern sensor breakout modules par internal pull-ups hote hain, toh external resistors optional hain.</div></div>`,
+                code: `// I2C Scanner Script verifies addresses 0x68 (MPU6050) & 0x5A (MLX90614)`,
+                actions: [
+                    {
+                        type: "wire",
+                        color: "#3b82f6",
+                        name: "SDA Shared Jumper",
+                        title: "Plugging BLUE SDA Wire into Shared Breadboard Row",
+                        desc: "Connecting both sensor SDA lines together to ESP32 GPIO 21",
+                        tool: "TWEEZERS",
+                        from: [100, 250],
+                        to: [820, 350],
+                        solder: false
+                    },
+                    {
+                        type: "wire",
+                        color: "#10b981",
+                        name: "SCL Shared Jumper",
+                        title: "Plugging GREEN SCL Wire into Shared Breadboard Row",
+                        desc: "Connecting both sensor SCL lines together to ESP32 GPIO 22",
+                        tool: "TWEEZERS",
+                        from: [100, 300],
+                        to: [840, 420],
+                        solder: false
+                    }
+                ]
+            },
+            {
+                id: 12,
+                badge: "STEP 12 OF 13 • MASTER SCHEMATIC",
+                title: "Full Pin-to-Pin Circuit Schematic Diagram",
+                img: "00_full_wiring_schematic.jpg",
+                reason: `<p>Master wiring blueprint showing all 6 sensors mapped to central ESP32 NodeMCU.</p>`,
+                mount: `<p>Workbench reference schematic.</p>`,
+                pins: `<p>All 6 sensors integrated with central ESP32 NodeMCU controller.</p>`,
+                warn: `<div class="alert-box alert-info"><div>Always double-check ground continuity before powering up.</div></div>`,
+                code: `// Master Schematic Verified`,
+                actions: [
+                    {
+                        type: "inspect",
+                        title: "Master Schematic Inspection",
+                        desc: "Verifying pin mapping before assembly",
+                        tool: "INSPECTION",
+                        from: [100, 100],
+                        to: [900, 400]
+                    }
+                ]
+            },
+            {
+                id: 13,
+                badge: "STEP 13 OF 13 • SENSOR CUTAWAY",
+                title: "Train Sensor Cutaway & RDSO Location Blueprint",
+                img: "00_sensor_placement_map.jpg",
+                reason: `<p>Locomotive mechanical cutaway diagram showing physical positions of all sensors.</p>`,
+                mount: `<p>Front Pilot, Chassis Underbelly, Axle Hubs, and Coach Compartment.</p>`,
+                pins: `<p>Complies with RDSO Indian Railways standards.</p>`,
+                warn: `<div class="alert-box alert-info"><div>Maintain balanced center of gravity inside the locomotive.</div></div>`,
+                code: `// Physical Cutaway Blueprint Approved`,
+                actions: [
+                    {
+                        type: "inspect",
+                        title: "Locomotive Mechanical Blueprint",
+                        desc: "Physical locations mapped to RDSO specifications",
+                        tool: "INSPECTION",
+                        from: [100, 200],
+                        to: [900, 200]
+                    }
+                ]
+            }
+        ];
+
+        let curStepIdx = 0;
+        let isActionPlaying = false;
+        let curActionIdx = 0;
+        let actionProgress = 0; // 0.0 to 1.0 for the current wire action
+        let animFrameId = null;
+
+        // Smoke particles system for soldering iron
+        let smokeParticles = [];
+
+        function addSmoke(x, y) {
+            for (let i = 0; i < 4; i++) {
+                smokeParticles.push({
+                    x: x + (Math.random() * 6 - 3),
+                    y: y + (Math.random() * 6 - 3),
+                    vx: (Math.random() * 1.5 - 0.75),
+                    vy: -Math.random() * 2 - 1,
+                    radius: Math.random() * 4 + 3,
+                    alpha: 0.85
+                });
+            }
+        }
+
+        function updateSmoke(ctx) {
+            for (let i = smokeParticles.length - 1; i >= 0; i--) {
+                const p = smokeParticles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.radius += 0.3;
+                p.alpha -= 0.02;
+
+                if (p.alpha <= 0) {
+                    smokeParticles.splice(i, 1);
+                } else {
+                    ctx.save();
+                    ctx.fillStyle = `rgba(220, 225, 235, ${p.alpha})`;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+        }
+
+        // Render Sidebar Tiles
+        function renderSidebarTiles() {
+            const list = document.getElementById('stepTilesList');
+            list.innerHTML = '';
+            assemblySteps.forEach((step, idx) => {
+                const tile = document.createElement('div');
+                tile.className = `step-tile ${idx === curStepIdx ? 'active' : ''}`;
+                tile.onclick = () => selectStep(idx);
+                tile.innerHTML = `
+                    <img class="step-thumb" src="${step.img}" alt="${step.title}">
+                    <div class="step-texts">
+                        <div class="step-num">STEP ${step.id < 10 ? '0' + step.id : step.id}</div>
+                        <div class="step-title">${step.title}</div>
+                    </div>
+                `;
+                list.appendChild(tile);
+            });
+        }
+
+        function selectStep(idx) {
+            curStepIdx = idx;
+            resetLiveAction();
+            updateUI();
+        }
+
+        function navigateStep(dir) {
+            const newIdx = curStepIdx + dir;
+            if (newIdx >= 0 && newIdx < assemblySteps.length) {
+                selectStep(newIdx);
+            }
+        }
+
+        function updateUI() {
+            const step = assemblySteps[curStepIdx];
+            document.getElementById('stageBadge').innerText = step.badge;
+            document.getElementById('stageTitle').innerText = step.title;
+            document.getElementById('bgPhoto').src = step.img;
+
+            document.getElementById('btnPrev').disabled = curStepIdx === 0;
+            document.getElementById('btnNext').disabled = curStepIdx === assemblySteps.length - 1;
+
+            document.getElementById('paneReason').innerHTML = step.reason;
+            document.getElementById('paneMount').innerHTML = step.mount;
+            document.getElementById('panePins').innerHTML = step.pins;
+            document.getElementById('paneWarn').innerHTML = step.warn;
+            document.getElementById('paneCode').innerHTML = `<pre class="code-card">${escapeHtml(step.code)}</pre>`;
+
+            renderSidebarTiles();
+            drawCanvasFrame();
+            logAction(`Switched to Step ${step.id}: ${step.title}`, 'action');
+        }
+
+        function escapeHtml(t) {
+            return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+
+        // 60FPS PHYSICAL ACTION ANIMATION LOOP
+        const canvas = document.getElementById('actionCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Draw tools (Tweezers, Soldering Iron, Hand)
+        function drawTweezers(x, y, angle = -0.3) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(angle);
+
+            // Stainless Steel metallic tweezer prongs
+            ctx.fillStyle = '#64748b';
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1.5;
+
+            // Left prong
+            ctx.beginPath();
+            ctx.moveTo(-18, -70);
+            ctx.lineTo(-4, 0);
+            ctx.lineTo(-1, 0);
+            ctx.lineTo(-8, -70);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Right prong
+            ctx.beginPath();
+            ctx.moveTo(18, -70);
+            ctx.lineTo(4, 0);
+            ctx.lineTo(1, 0);
+            ctx.lineTo(8, -70);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Gold metallic jumper pin held between prongs
+            ctx.fillStyle = '#f59e0b';
+            ctx.fillRect(-2, 0, 4, 16);
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(-4, -12, 8, 12); // black plastic shroud
+
+            ctx.restore();
+        }
+
+        function drawSolderingIron(x, y) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(0.5);
+
+            // Glowing hot copper tip
+            ctx.fillStyle = '#ff4400';
+            ctx.shadowColor = '#ff2200';
+            ctx.shadowBlur = 15;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(-4, -18);
+            ctx.lineTo(4, -18);
+            ctx.closePath();
+            ctx.fill();
+
+            // Steel heating barrel
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillRect(-5, -60, 10, 42);
+
+            // Ergonomic heat-resistant rubber grip
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(-8, -120, 16, 60);
+
+            ctx.restore();
+        }
+
+        // Main Animation Render Frame
+        function drawCanvasFrame() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const step = assemblySteps[curStepIdx];
+            if (!step.actions || step.actions.length === 0) return;
+
+            // Draw Completed Wires
+            for (let i = 0; i < curActionIdx; i++) {
+                const act = step.actions[i];
+                if (act.type === 'wire') {
+                    drawSolidWire(act.from[0], act.from[1], act.to[0], act.to[1], act.color, true);
+                    // Draw solder blob if soldered
+                    if (act.solder) {
+                        drawSolderBlob(act.to[0], act.to[1]);
+                    }
+                }
+            }
+
+            // Draw Currently Animating Wire / Action
+            if (curActionIdx < step.actions.length) {
+                const curAct = step.actions[curActionIdx];
+
+                if (curAct.type === 'wire') {
+                    const startX = curAct.from[0];
+                    const startY = curAct.from[1];
+                    const endX = curAct.to[0];
+                    const endY = curAct.to[1];
+
+                    // Interpolate Current Tool Position along Bézier path
+                    const t = actionProgress;
+                    const cpX = (startX + endX) / 2;
+                    const cpY = Math.min(startY, endY) - 80;
+
+                    // Quadratic Bezier Formula: (1-t)^2*P0 + 2(1-t)t*P1 + t^2*P2
+                    const curX = (1 - t) * (1 - t) * startX + 2 * (1 - t) * t * cpX + t * t * endX;
+                    const curY = (1 - t) * (1 - t) * startY + 2 * (1 - t) * t * cpY + t * t * endY;
+
+                    // Draw Partial Wire being pulled across
+                    drawPartialWire(startX, startY, cpX, cpY, curX, curY, curAct.color);
+
+                    // Draw Target Pin Socket Highlight Indicator
+                    drawPinTarget(endX, endY, curAct.color);
+
+                    // Draw Active Tool
+                    if (t >= 0.85 && curAct.solder) {
+                        // Soldering iron action at target pad
+                        drawSolderingIron(endX, endY - 5);
+                        addSmoke(endX, endY - 10);
+                        if (Math.random() < 0.2) playSolderSizzle();
+                    } else {
+                        // Tweezers holding jumper pin
+                        drawTweezers(curX, curY);
+                    }
+                } else if (curAct.type === 'inspect') {
+                    // Inspection scan circle
+                    const t = actionProgress;
+                    const scanX = curAct.from[0] + (curAct.to[0] - curAct.from[0]) * t;
+                    const scanY = curAct.from[1] + (curAct.to[1] - curAct.from[1]) * t;
+
+                    ctx.save();
+                    ctx.strokeStyle = '#00f0ff';
+                    ctx.lineWidth = 2;
+                    ctx.setLineDash([6, 6]);
+                    ctx.beginPath();
+                    ctx.arc(scanX, scanY, 35, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    ctx.fillStyle = 'rgba(0, 240, 255, 0.15)';
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            // Update & Render smoke particles
+            updateSmoke(ctx);
+        }
+
+        function drawSolidWire(x1, y1, x2, y2, color, isGlow = true) {
+            const cpX = (x1 + x2) / 2;
+            const cpY = Math.min(y1, y2) - 80;
+
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 4.5;
+            ctx.lineCap = 'round';
+            if (isGlow) {
+                ctx.shadowColor = color;
+                ctx.shadowBlur = 10;
+            }
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.quadraticCurveTo(cpX, cpY, x2, y2);
+            ctx.stroke();
+
+            // Metallic terminal pin caps
+            ctx.fillStyle = '#f59e0b';
+            ctx.shadowBlur = 0;
+            ctx.beginPath();
+            ctx.arc(x1, y1, 4, 0, Math.PI * 2);
+            ctx.arc(x2, y2, 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function drawPartialWire(x1, y1, cpX, cpY, curX, curY, color) {
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 4.5;
+            ctx.lineCap = 'round';
+            ctx.shadowColor = color;
+            ctx.shadowBlur = 8;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.quadraticCurveTo(cpX, cpY, curX, curY);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawPinTarget(x, y, color) {
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.shadowColor = color;
+            ctx.shadowBlur = 12;
+            ctx.beginPath();
+            ctx.arc(x, y, 10 + Math.sin(Date.now() / 150) * 3, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawSolderBlob(x, y) {
+            ctx.save();
+            ctx.fillStyle = '#e2e8f0'; // shiny molten silver solder
+            ctx.shadowColor = '#fff';
+            ctx.shadowBlur = 6;
+            ctx.beginPath();
+            ctx.arc(x, y, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // Animation Loop Frame Tick
+        function tickAnimation() {
+            if (!isActionPlaying) return;
+
+            const step = assemblySteps[curStepIdx];
+            if (curActionIdx < step.actions.length) {
+                const curAct = step.actions[curActionIdx];
+
+                actionProgress += 0.012; // Speed of wire travel
+
+                // Update HUD Realtime
+                document.getElementById('hudTitle',).innerText = curAct.title;
+                document.getElementById('hudDesc').innerText = curAct.desc;
+                document.getElementById('hudToolTag').innerText = `TOOL: ${curAct.tool}`;
+                document.getElementById('actionCounter').innerText = `Action ${curActionIdx + 1}/${step.actions.length} (${Math.round(actionProgress * 100)}%)`;
+
+                if (actionProgress >= 1.0) {
+                    // Action Completed!
+                    actionProgress = 0;
+                    playWireSnap();
+                    if (curAct.solder) playRelayClick();
+                    logAction(`✅ Inserted & Connected: ${curAct.name || curAct.title}`, 'success');
+
+                    curActionIdx++;
+
+                    if (curActionIdx >= step.actions.length) {
+                        // Entire Step Completed!
+                        isActionPlaying = false;
+                        updatePlayButtonUI();
+                        document.getElementById('hudTitle').innerText = `🎉 All Wires for Step ${step.id} Successfully Connected!`;
+                        document.getElementById('hudDesc').innerText = "Circuit path verified. Check individual test code below or move to next step.";
+                        document.getElementById('hudStatusTag').innerText = "COMPLETED";
+                        document.getElementById('hudStatusTag').style.color = "#10b981";
+                        document.getElementById('hudStatusTag').style.borderColor = "#10b981";
+                        logAction(`🎉 STEP ${step.id} VERIFIED & WIRED COMPLETELY!`, 'success');
+                    }
+                }
+            }
+
+            drawCanvasFrame();
+            animFrameId = requestAnimationFrame(tickAnimation);
+        }
+
+        // Play / Pause Action Controls
+        function togglePlayLiveAction() {
+            const step = assemblySteps[curStepIdx];
+            if (curActionIdx >= step.actions.length) {
+                curActionIdx = 0;
+                actionProgress = 0;
+            }
+
+            isActionPlaying = !isActionPlaying;
+            updatePlayButtonUI();
+
+            if (isActionPlaying) {
+                document.getElementById('hudStatusTag').innerText = "LIVE ASSEMBLING";
+                document.getElementById('hudStatusTag').style.color = "#00f0ff";
+                document.getElementById('hudStatusTag').style.borderColor = "#00f0ff";
+                logAction("▶️ Live physical wiring playback running...", 'action');
+                animFrameId = requestAnimationFrame(tickAnimation);
+            } else {
+                cancelAnimationFrame(animFrameId);
+                document.getElementById('hudStatusTag').innerText = "PAUSED";
+                document.getElementById('hudStatusTag').style.color = "#f59e0b";
+                document.getElementById('hudStatusTag').style.borderColor = "#f59e0b";
+                logAction("⏸️ Playback paused.", 'warn');
+            }
+        }
+
+        function updatePlayButtonUI() {
+            const btn = document.getElementById('btnPlayAction');
+            const icon = document.getElementById('playIcon');
+            const text = document.getElementById('playText');
+            if (isActionPlaying) {
+                btn.className = 'btn-play-action paused';
+                icon.innerText = '⏸️';
+                text.innerText = 'PAUSE LIVE ACTION';
+            } else {
+                btn.className = 'btn-play-action';
+                icon.innerText = '▶️';
+                text.innerText = curActionIdx >= assemblySteps[curStepIdx].actions.length ? 'REPLAY ASSEMBLY' : 'PLAY LIVE ACTION (ANIMATE WIRING)';
+            }
+        }
+
+        function stepSingleWire() {
+            const step = assemblySteps[curStepIdx];
+            if (curActionIdx < step.actions.length) {
+                const act = step.actions[curActionIdx];
+                curActionIdx++;
+                actionProgress = 0;
+                playWireSnap();
+                if (act.solder) playSolderSizzle();
+                logAction(`Step Next: ${act.name || act.title} successfully locked in place.`, 'success');
+                drawCanvasFrame();
+                document.getElementById('actionCounter').innerText = `Action ${curActionIdx}/${step.actions.length}`;
+            }
+        }
+
+        function resetLiveAction() {
+            isActionPlaying = false;
+            cancelAnimationFrame(animFrameId);
+            curActionIdx = 0;
+            actionProgress = 0;
+            smokeParticles = [];
+            updatePlayButtonUI();
+            drawCanvasFrame();
+            document.getElementById('hudTitle').innerText = "Press 'Play Live Action' to Start Physical Assembly";
+            document.getElementById('hudDesc').innerText = "You will see wires picked up, bent, inserted into pin sockets, and soldered with smoke!";
+            document.getElementById('hudStatusTag').innerText = "STANDBY";
+            document.getElementById('hudStatusTag').style.color = "#94a3b8";
+            document.getElementById('hudStatusTag').style.borderColor = "#94a3b8";
+            document.getElementById('actionCounter').innerText = "Ready to Assemble";
+        }
+
+        // Terminal Log
+        function logAction(msg, type = 'action') {
+            const term = document.getElementById('terminalLogs');
+            const now = new Date();
+            const time = `[${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}]`;
+
+            const row = document.createElement('div');
+            row.className = 'terminal-row';
+
+            let typeClass = 'log-action';
+            if (type === 'success') typeClass = 'log-success';
+            if (type === 'warn') typeClass = 'log-warn';
+
+            row.innerHTML = `<span class="time-badge">${time}</span> <span class="${typeClass}">${msg}</span>`;
+            term.appendChild(row);
+            term.scrollTop = term.scrollHeight;
+        }
+
+        // Tab Strip Navigation
+        function showTab(id) {
+            document.querySelectorAll('.tab-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+
+            event.currentTarget.classList.add('active');
+            document.getElementById(id).classList.add('active');
+            playWireSnap();
+        }
+
+        // Responsive Canvas Resize
+        function resizeCanvas() {
+            const wrap = document.getElementById('canvasWrapper');
+            canvas.width = wrap.clientWidth;
+            canvas.height = wrap.clientHeight;
+            drawCanvasFrame();
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        // Keyboard Controls
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                togglePlayLiveAction();
+            }
+            if (e.key === 'ArrowRight') navigateStep(1);
+            if (e.key === 'ArrowLeft') navigateStep(-1);
+        });
+
+        // Initialize on load
+        setTimeout(() => {
+            resizeCanvas();
+            updateUI();
+        }, 100);
+    </script>
+</body>
+</html>

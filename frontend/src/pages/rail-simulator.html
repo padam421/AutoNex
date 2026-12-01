@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101516"><title>Railway simulator · Project Kavach</title>
+  <link rel="icon" href="data:,"><link rel="stylesheet" href="../css/pages/rail-simulator.css">
+  <script defer src="../assets/vendor/three/three.min.js"></script>
+  <script defer src="../js/rail-lab/simulation.js"></script><script defer src="../js/rail-lab/model.js"></script>
+  <script defer src="../js/rail-lab/landscape.js"></script><script defer src="../js/rail-lab/view.js"></script>
+  <script defer src="../js/rail-lab/studio.js"></script>
+</head>
+<body>
+  <header class="mast"><div class="mast-inner">
+    <a class="wordmark" href="dashboard.html" aria-label="Project Kavach dashboard">
+      <svg viewBox="0 0 42 40" aria-hidden="true"><path d="M4 31 16 8h7L11 31Zm13 0 6-11 9-12h8L27 24l6 7h-9l-4-5-2 5Z" fill="currentColor"/></svg>
+      <b>KAVACH</b></a><span class="mast-divider"></span><span class="studio-name">Simulation lab</span>
+    <nav aria-label="Simulator navigation"><a href="http://127.0.0.1:8765/pages/hardware-live.html" class="nav-link">Live hardware</a><a href="rail-corridor.html" class="nav-link">Corridor dispatch ↗</a><button id="guide" class="nav-link"><i data-icon="book"></i> Guide <span class="lang-tag">हिंदी</span></button>
+      <a href="dashboard.html" class="nav-link"><span>Dashboard</span><i data-icon="external"></i></a></nav>
+  </div></header>
+  <main>
+    <div class="page-title"><div><h1>Railway simulator<span class="title-dot">.</span></h1>
+      <p>Classical Choochoo 19030 <span> / </span> Locomotive &amp; battery tender</p></div>
+      <button id="settings" class="outline"><i data-icon="settings"></i> Scene settings</button></div>
+    <div class="workspace">
+      <section id="viewport" class="viewport panel" aria-label="Interactive railway viewport">
+        <div class="scene" id="scene">
+          <canvas id="world" tabindex="0" aria-label="3D railway. Drag to orbit and scroll or pinch to zoom."></canvas>
+          <canvas id="plan" hidden aria-label="Animated overhead track diagram"></canvas>
+          <div class="view-top"><span class="glass"><i class="corner"></i><span id="viewTag">Exterior camera</span></span>
+            <span class="glass mono" id="clock">00:00.0</span></div>
+          <div id="loading" role="status">Preparing the railway…</div>
+          <div class="location"><span class="location-code"><i></i><span id="locCode">BLT / RAJASTHAN</span></span><h2 id="locName">Balotra test loop</h2></div>
+          <div class="mini-map" aria-label="Train and obstacle position on the loop">
+            <svg viewBox="0 0 128 68" aria-hidden="true"><path id="mapLine" d="M39 54H89A20 20 0 0 0 89 14H39A20 20 0 0 0 39 54Z"/>
+              <circle cx="64" cy="46" r="2" fill="#dfc797"/><circle id="mapBlock" r="3" fill="#ff775e" visibility="hidden"/>
+              <circle id="mapDot" r="4" fill="#ffae58" stroke="#3e2f1c" stroke-width="1.8"/></svg></div>
+        </div>
+        <div class="view-bar"><div class="camera-list" aria-label="Camera views">
+          <button data-camera="orbit" aria-pressed="true"><i data-icon="orbit"></i> Exterior</button>
+          <button data-camera="cab" aria-pressed="false"><i data-icon="cab"></i> Driver</button>
+          <button data-camera="overview" aria-pressed="false"><i data-icon="map"></i> Overview</button>
+          <button data-camera="bench" aria-pressed="false"><i data-icon="chip"></i> Bench</button></div>
+          <div class="view-tools"><button id="zoomOut" title="Zoom out" aria-label="Zoom out">−</button><button id="zoomIn" title="Zoom in" aria-label="Zoom in">+</button>
+          <button id="full" title="Expand viewport" aria-label="Expand viewport"><i data-icon="expand"></i></button></div></div>
+      </section>
+      <aside class="controls panel" aria-label="Run controls">
+        <div class="card-head"><h2><i data-icon="sliders"></i> Run controls</h2><span class="state" id="state" role="status">Ready</span></div>
+        <label for="scenario">Scenario</label>
+        <select id="scenario"><option value="free">Free run</option><option value="obstacle">Obstacle auto-stop</option><option value="radio">Radio link loss</option></select>
+        <p class="hint" id="scenarioHint">Drive the oval and change the target speed while the train is moving.</p>
+        <div class="target-head"><label for="speed">Target speed</label><output for="speed"><b id="target">14</b> cm/s</output></div>
+        <input id="speed" type="range" min="3" max="24" value="14"><div class="range-labels"><span>3 cm/s</span><span>24 cm/s</span></div>
+        <div class="protection"><span>Front protection</span><div><i></i> Slow ≤36 cm &nbsp; <i></i> Stop ≤17 cm</div></div>
+        <div class="transport"><button class="primary" id="play"><i data-icon="play"></i><span>Start run</span></button>
+          <div class="transport-other"><button id="stop" class="outline" disabled><i data-icon="stop"></i> Brake</button><button id="reset" class="outline"><i data-icon="reset"></i> Reset</button></div></div>
+        <details id="faults"><summary>Test inputs <i data-icon="chevron"></i></summary><div class="fault-buttons">
+          <button id="block" class="outline">Place obstacle</button><button id="radio" class="outline">Disconnect radio</button></div></details>
+        <p id="actionHint" class="action-hint" aria-live="polite"></p>
+      </aside>
+    </div>
+    <section class="instruments panel">
+      <div class="instrument-head"><nav class="tabs" aria-label="Instrument panels">
+        <button data-panel="telemetry" aria-pressed="true"><i data-icon="pulse"></i> Telemetry</button>
+        <button data-panel="sensors" aria-pressed="false"><i data-icon="chip"></i> Sensor bench</button>
+        <button data-panel="events" aria-pressed="false"><i data-icon="log"></i> Run log <small id="eventCount">1</small></button></nav>
+        <span class="sim-label"><i></i> Simulated data</span></div>
+      <div id="telemetry" class="readouts">
+        <div><label>Wheel speed</label><strong id="actual">0.0</strong><em>cm/s</em><canvas id="trace" width="150" height="24" aria-label="Recent wheel speed"></canvas></div>
+        <div><label>Front range</label><strong id="front">—</strong><em id="frontUnit"></em><small id="rangeNote">No block in range</small></div>
+        <div><label>Distance travelled</label><strong id="distance">0.00</strong><em>m</em><small id="lap">Lap 01 · 2.40 m loop</small></div>
+        <div><label>Onboard link</label><strong id="link" class="word-value">Connected</strong><small id="pulses">0 encoder pulses</small></div>
+      </div>
+      <div id="sensors" class="sensor-panel" hidden>
+        <div><label for="benchDistance">HC-SR04 target <output id="benchValue">40 cm</output></label><input id="benchDistance" type="range" min="4" max="50" value="40">
+          <label class="check"><input id="echo" type="checkbox" checked> Echo available</label></div>
+        <div><label>IR &amp; microphone</label><label class="check"><input id="ir" type="checkbox"> IR card present</label><button id="tap" class="outline slim">Tap microphone</button></div>
+        <div><label>Bench outputs</label><div class="lamps"><span id="led">LED off</span><span id="relay">Relay / buzzer off</span></div><small>IR or ≤20 cm triggers the alarm. Release above 25 cm.</small></div>
+        <div><label for="tilt">MPU tilt <output id="tiltValue">0°</output></label><input id="tilt" type="range" min="-45" max="45" value="0">
+          <small id="axes">Ax 0.00 g · Az 1.00 g</small><button id="camFeed" class="outline slim">View fixed ESP32-CAM</button></div>
+      </div>
+      <div id="events" hidden><ol id="eventList"></ol></div>
+    </section>
+    <footer><span><i></i> PROJECT KAVACH <b>/</b> AutoNex</span><span>Local model railway simulation</span></footer>
+  </main>
+  <dialog id="sceneDialog"><div class="dialog-head"><h2>Scene settings</h2><button class="x" aria-label="Close settings" data-close>×</button></div>
+    <label for="layout">Railway layout</label><select id="layout"><option value="scenic">Balotra scenery</option><option value="board">Engineering tabletop</option></select>
+    <label for="weather">Lighting &amp; visibility</label><select id="weather"><option value="afternoon">Late afternoon</option><option value="noon">Clear daylight</option><option value="mist">Morning mist</option></select>
+    <label for="quality">Graphics quality</label><select id="quality"><option value="auto">Adaptive</option><option value="eco">Economy</option><option value="high">High detail</option></select>
+    <label class="check" for="cutaway"><input type="checkbox" id="cutaway"> Inspect inside the battery tender</label>
+    <a class="outline model-download" href="../assets/models/kavach-19030.glb" download="kavach-19030.glb">Download editable train model (.glb)</a>
+    <button class="primary" data-close>Done</button></dialog>
+  <dialog id="guideDialog"><div class="dialog-head"><h2>Operator guide <small>/ हिंदी</small></h2><button class="x" aria-label="Close guide" data-close>×</button></div>
+    <p lang="hi">पहले <b>Start run</b> दबाएँ। <b>Target speed</b> बदलें और नीचे पहियों से मापी गई रफ़्तार देखें। ट्रेन को चारों तरफ़ से देखने के लिए दृश्य को खींचें।</p>
+    <dl><dt>Drive &amp; inspect</dt><dd>Space starts or pauses time. B applies the brake. Keys 1–4 switch cameras. Drag the exterior or overview, and scroll or pinch to zoom.</dd>
+    <dt>Obstacle auto-stop</dt><dd>The front sensor sees up to 50 cm, limits speed at 36 cm and latches a stop at 17 cm. Remove the block in Test inputs, then re-arm.</dd>
+    <dt>Radio link loss</dt><dd>The onboard link drops four seconds into the run. After one second without a heartbeat, the drive stops. Restore the radio, then re-arm.</dd>
+    <dt>Sensor bench</dt><dd>Move the virtual target, cover the IR sensor or tap the microphone. The trackside LED and relay have their own circuit. A missing echo displays as unknown.</dd></dl>
+    <p lang="hi">रुकने की वजह <b>Run log</b> में देखें। बाधा हटाने या रेडियो जोड़ने के बाद <b>Re-arm drive</b> दबाएँ। नया प्रयोग शुरू करने के लिए <b>Reset</b> दबाएँ।</p>
+    <p class="fine">The scenery is an interpretation of Balotra. Dimensions, encoder pulses and onboard drive control are simulated. The tabletop layout illustrates the proposed train integration.</p></dialog>
+</body></html>

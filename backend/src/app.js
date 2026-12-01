@@ -491,6 +491,14 @@ app.get('*', (req, res) => {
 });
 
 app.listen(PORT, () => {
+  if (process.platform === 'win32') {
+    const { spawn } = require('node:child_process');
+    const recorder = spawn('pythonw.exe', [path.resolve(__dirname, '../../scripts/hardware_recorder.py')], {
+      detached: true, windowsHide: true, stdio: 'ignore'
+    });
+    recorder.on('error', err => console.warn('Live hardware recorder:', err.message));
+    recorder.unref();
+  }
   console.log(`=======================================================`);
   console.log(`🚆 PROJECT-KAVACH Express API Gateway Running on Port ${PORT}`);
   console.log(`📡 Python Ingestion Engine Target: ${PYTHON_INGESTION_URL}`);

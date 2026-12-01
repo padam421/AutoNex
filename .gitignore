@@ -35,6 +35,8 @@ data/seed/*.json
 *.parquet
 *.csv
 *.sqlite3
+.kavach-hardware/
+kavach_wifi_local.h
 
 # IDE & OS files
 .vscode/

@@ -1,0 +1,15 @@
+--- before
++++ after
+@@ -489,7 +489,11 @@
+   Serial.printf("SOUND RAW: AO last=%d min=%d max=%d P2P=%d | DO=%d edges=%lu samples=%lu\n", s.last, s.minimum, s.maximum, s.maximum-s.minimum, latest.soundDo, (unsigned long)latest.edges, (unsigned long)s.samples);
+   if (r.motionValid) {
+     Serial.printf("MPU: accel[g] X=%+.3f Y=%+.3f Z=%+.3f | gyro[deg/s] X=%+.2f Y=%+.2f Z=%+.2f | chip=%.1f C | %s\n", r.acceleration.x, r.acceleration.y, r.acceleration.z, r.rotation.x, r.rotation.y, r.rotation.z, r.chipTemperature, r.motionCalibrated ? "startup calibrated" : "raw / uncalibrated recovery");
+-  } else Serial.println("MPU: UNAVAILABLE; SDA21/SCL22, 3V3/GND; auto retries 0x68/0x69");
++    Serial.printf("MPU TEMPERATURE: %.1f C (chip)\n", r.chipTemperature);
++  } else {
++    Serial.println("MPU: UNAVAILABLE; SDA21/SCL22, 3V3/GND; auto retries 0x68/0x69");
++    Serial.println("MPU TEMPERATURE: UNAVAILABLE");
++  }
+   Serial.println(wifiWasConnected ? "CAMERA WI-FI: CONNECTED; video health is separate" : "CAMERA WI-FI: NOT CONNECTED; USB sensors continue");
+ }
+ void serviceSerialDiagnostic() {
