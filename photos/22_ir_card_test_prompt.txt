@@ -1,0 +1,27 @@
+Use case: scientific-educational.
+Create one very clear, large portrait educational photo-illustration for a Hindi-speaking electronics beginner, with Roman-script Hinglish labels. The user has ALREADY wired and uploaded an ESP32 IR sensor test. They do not understand how to physically move a white card to test the infrared module. Explain the HAND ACTION, sensor front direction, and reading comparison, not wiring.
+
+Visual style: realistic macro sensor and hands, clean white backdrop, three large numbered panels stacked vertically, big legible simple words, blue section framing. No dense paragraphs. Highly readable on a phone. Show the SAME correct module consistently: common blue THREE-pin reflective infrared obstacle module, one black receiver dome and one clear LED emitter side-by-side protruding from the same short end, blue trim potentiometer, three attached jumper wires at opposite end. This is NOT an ultrasonic module and NOT a single black flame detector. Do not show a flame or laser. Infrared light is invisible; any drawn cone is only a faint dashed directional guide.
+
+Top title exact: "IR SENSOR TEST — AISE KARO"
+Top status strip exact: "USB laga rehne do • Wahi code • Serial Monitor: 115200"
+Small helpful line: "Wiring ko abhi chhedna nahi"
+
+PANEL 1 heading exact: "1. SAHI SENSOR PEHCHAANO"
+Large close-up of correct blue IR module with black and clear paired optical heads. Bright arrow points specifically at the fronts of this pair, labelled "IN DONO KE SAAMNE CARD AAYEGA". Keep the optical pair visually distinct. To the side, a SMALL greyed-out HC-SR04 ultrasonic module with its two silver circular transducers, a red X, and text "Yeh wala nahi". The small wrong module should not distract from the big correct IR module. No external indicator LED confusion.
+
+PANEL 2 heading exact: "2. SAFED CARD SAAMNE RAKHO"
+Show a hand holding a white rectangular card upright and perpendicular to the sensor's optical axis, DIRECTLY IN FRONT OF the black/clear optical pair, NOT over the blue board, NOT beside or behind the sensor. Use an angled side view where the sensor optical heads visibly aim at the broad white card face. Leave a real gap; no contact. Double-headed dimension arrow from lens fronts to card face labelled "2–5 cm". Text "2 second roko". No fingers blocking the lens pair. In a small inset serial monitor, label conspicuously "EXAMPLE READING" and then "IR raw: 0 (LOW)". This is illustrative sample output, not a claim about this user's actual module.
+
+PANEL 3 heading exact: "3. CARD HATAO, READING DEKHO"
+Same sensor in same orientation, white card moved well to the side so optical pair has empty space in front. Show a large hand-motion arrow moving the card OUT of the dashed optical-axis guide, and a faint dashed old card position in front of the sensor. Text "Card hata kar 2 second dekho". Small inset serial monitor labelled conspicuously "EXAMPLE READING", showing "IR raw: 1 (HIGH)".
+
+Bottom large instruction exact: "5 baar card rakho aur hatao"
+Bottom success criterion exact: "Main check: har baar 0 aur 1 ke beech reading badle"
+Bottom small qualification exact: "0/1 ka order ulta bhi ho sakta hai. Yeh sample readings hain."
+No suggestion to alter wiring while USB is connected. Do not tell them to disconnect USB for the test. Do not show card testing the silver ultrasonic heads. Avoid excessive decorative text. Carefully ensure the white card is in front of the IR optical heads, with the 2–5cm label measuring from their front to the white card face.
+
+FINAL CORRECTION PROMPT:
+Edit only the LEFT illustration within PANEL 3 of this existing IR test poster. Preserve panel1, panel2, all headings, all Serial Monitor examples, footer, sensor orientation, and every correct detail.
+In panel3, remove the hand and white card entirely so that there is plainly NO WHITE CARD anywhere directly in front of the infrared emitter/receiver pair. Keep the sensor facing right. Keep the faint dashed outline of the OLD card position as a ghost only, and put a small label "Purani jagah" below this ghost. Show a red curved motion arrow rising upward and out of the sensing direction, ending at the top-right edge of this panel's left illustration, to indicate the card has been taken completely away to the side. The full area from the IR optical heads to the right border of the illustration should be visibly empty white background. Do not show a solid white card remaining farther away along the sensor axis. Replace the small panel3 instruction "Card hata kar 2 second dekho" with "Card poori tarah side mein hatao". Keep the panel3 serial monitor example "IR raw: 1 (HIGH)" unchanged.
+This is a correction to clarify the physical test, not a wiring diagram. All other panels and exact text stay the same.

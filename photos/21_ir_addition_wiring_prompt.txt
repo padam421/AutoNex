@@ -1,0 +1,36 @@
+Use case: scientific-educational / compositing.
+Edit target: Image 1 is the user's six-component photograph. Transform it non-destructively into a clear large educational wiring poster, preserving a recognisable photographic cutout of the THIRD component from the left: the blue 3-pin reflective infrared obstacle sensor, with one black receiver and one clear emitter side-by-side and a blue trim potentiometer. Image 2 is supporting reference for the existing assembled breadboard ONLY. Do not pretend this poster is a photograph of verified wiring.
+
+Primary request: A Hindi-speaking beginner needs to identify the NEXT sensor and add it to an existing ESP32 project. Create ONE polished, legible portrait instructional plate on white with generous space, photograph/cutout of the correct IR component at the top, simple wiring illustration in the center, and a precise 5-line connection table at the bottom. Use English/Roman Hindi labels, not dense prose. Title exactly "NEXT: IR SENSOR ADD KARO". Subtitle "USB NIKAAL KAR WIRING KARO". Small top annotation "Parts photo: left se 3rd module".
+
+Critical facts, must be electrically correct:
+- This is the three-pin reflective IR obstacle module, NOT the separate flame module (the second part from left), NOT ESP32-CAM.
+- Main board is ESP32 DevKit. Only new signal pin GPIO32 / D32.
+- The old working circuit remains in place. Only the direct ESP32 3V3-to-MPU VCC power wire is rerouted into a shared junction.
+- Breadboard terminology: NAYI SIDE = LED side. PURANI SIDE = three-resistor side. NAYI side is drawn on the LEFT of the central trench. PURANI side on the RIGHT in subdued light grey. Do not show new connections to the old 5V supply.
+- On NAYI SIDE, row 5 is allocated as a NEW 3.3V JUNCTION, only if completely empty. Its five holes on one side of the trench are electrically connected.
+- For a row on the LEFT of trench, hole positions from left to right are 5,4,3,2,1, since hole 1 is nearest the trench. Clearly label the zoomed row5 hole numbers to prevent reversal. Connect ESP32 3V3 to row5/hole1; MPU VCC to row5/hole2; IR VCC to row5/hole3. Holes4 and5 unused.
+- IR GND goes to NAYI row60/hole4. Existing row60/hole1 is LED minus, hole2 common GND, hole3 BC547 emitter ground, hole5 unused. All five of row60 are one connected group. Show existing row60 connections as thin grey lines; show new IR ground as black.
+- IR OUT goes directly to ESP32 D32 with a green signal wire.
+- Red = 3.3V power wires, Black = ground, Green = IR OUT signal. All power and ground are separate nets. Do not connect the row5 group and row60 group together.
+- Use pin NAME callouts VCC / GND / OUT on the IR module with the note "Printed pin names match karo". Do not invent a physical pin order for the IR header because exact order is not confirmed. Use labelled conceptual terminals beside the IR cutout rather than misleading unverified PCB pads.
+- The diagram should use conceptual module terminals and clearly enlarged breadboard row groups, not an inaccurate full pinout of a fake ESP32 board. Add note "Row-group diagram; actual pin labels follow karo".
+
+Bottom table exact rows:
+"ESP32 3V3  ->  NAYI 5/1"
+"MPU VCC    ->  NAYI 5/2"
+"IR VCC     ->  NAYI 5/3"
+"IR GND     ->  NAYI 60/4"
+"IR OUT     ->  ESP32 D32"
+Footer exactly "3V3 use karo. Purani 5V row se IR ko mat jodo."
+Additional small note "Row 5 khaali aur 60/4 free ho tabhi yeh holes use karo."
+
+Prioritize accuracy and readability over decoration. No extra modules, no battery, no AC mains, no invented extra resistors, no crossing wires that imply false junctions. Clearly distinguish the physical IR identity photo from the schematic row-group illustration.
+
+CORRECTION PROMPT USED FOR THE FINAL SAVED IMAGE:
+Edit this instructional wiring poster with these precise corrections only, preserving all correct table entries, row5 and row60 insets, warning footer, photographed IR component identity and the 5,4,3,2,1 left-half hole numbering. Critical error: the lower IR sensor schematic box has VCC and OUT labels reversed relative to its colored wires.
+1. In the lower IR Sensor box, LEFT terminal connected to the GREEN wire MUST read "OUT" (green lettering/frame). CENTER terminal connected to BLACK stays "GND". RIGHT terminal connected to RED MUST read "VCC" (red lettering/frame). Then wiring is green ESP32 D32 -> IR OUT; black NAYI60/4 -> IR GND; red NAYI5/3 -> IR VCC.
+2. Replace the physical ESP32 board drawing on the left with a clean schematic rectangular block labelled "ESP32 DevKit" containing only two large conceptual terminals at the same outgoing wire positions: upper terminal "3V3", lower terminal "D32 / GPIO32". No physical pin header or misleading actual pin positions. Keep each wire connected to its named terminal.
+3. The NAYI row5/hole2 red power connection must be visibly linked to a small separate schematic block labelled "MPU VCC". Put it in the free white area near the upper left/center with a short red wire to row5/hole2. Red wires may share the row5 connected group but must never touch row60 ground. ESP32 3V3 -> row5/hole1; MPU VCC -> row5/hole2; IR VCC -> row5/hole3.
+4. To explain vertical scale compression, replace central small caption with "Sirf row 5 aur 60 ke zoom; poora breadboard nahi". The middle graphic shows enlarged separated row5 and row60 zones, NOT all rows adjacent; add a subtle break mark in empty area between those two highlighted rows to show many rows omitted.
+Do NOT swap VCC/OUT on any other panels. The top VCC GND OUT labels are conceptual legend labels and need not match physical pin order. Preserve note "Printed pin names match karo". Keep the bottom 5-row table absolutely unchanged. This is a schematic, not a checked photo. Check every colored wire endpoint against its correct label before finalizing.

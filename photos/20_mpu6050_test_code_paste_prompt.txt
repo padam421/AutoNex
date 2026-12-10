@@ -1,0 +1,11 @@
+Generated with: built-in ImageGen
+
+Use case: scientific-educational
+Create a landscape beginner instruction picture in Roman Hindi, crisp large typography, white background, three short numbered panels, all about ONE task: pasting supplied test code into the Arduino IDE editor. It is a teaching illustration, not a claimed screenshot of a real computer.
+Heading verbatim: "Ab Arduino mein test code paste karo"
+Panel 1 heading: "1. Code wale area par click". Show an Arduino IDE dark editor window with its center code editing area highlighted by a blue border and a pointer clicking inside the editor, NOT in the bottom output/serial area. Top selected board text "ESP32 Dev Module".
+Panel 2 heading: "2. Ctrl + A dabao". Show a clear large keyboard Ctrl + A key combination and the current editor text selected in blue.
+Panel 3 heading: "3. Ctrl + V dabao". Show keyboard Ctrl + V and the supplied new sketch now in the editor. Only depict a small legible excerpt exactly "#include <Wire.h>" and "Wire.begin(21, 22, 100000);" with a visual ellipsis for the other lines. Add caption "Chat ka POORA code copy karke paste karo".
+Below panels large bold instruction verbatim: "Abhi sirf code paste karo"
+Footer verbatim: "USB aur battery abhi alag rakho"
+Avoid showing uploading, USB being connected, a successful sensor test, serial output, a check mark claiming wiring is verified, extra wiring, extra steps, long unreadable code, unrelated UI, overlaid full code block. Clean instructive image, easily understood by a complete beginner.

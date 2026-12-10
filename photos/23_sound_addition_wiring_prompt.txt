@@ -1,0 +1,32 @@
+Use case: scientific-educational.
+Create a clean portrait beginner electronics instructional image in large Roman-script Hinglish, white background, blue headers, highly legible on phone.
+Title exactly "NEXT: SOUND SENSOR"
+Subtitle exactly "Laal module + gol microphone"
+Top instruction exactly "USB NIKAAL KAR 4 WIRES LAGAO"
+
+Main subject: clear realistic educational illustration of common RED PCB four-pin LM393 microphone sound detection module, black-faced cylindrical electret microphone at one end, blue trim potentiometer, comparator chip, four male header pins. This is microphone sensor, not an IR sensor, no black-and-clear optical LED pair. Show a large arrow "Yeh gol hissa microphone hai" pointing at the circular mic. Do NOT claim a specific exact physical pin order; next to module show conceptual terminals labelled VCC, GND, AO, DO with explicit note "Apne module ke printed pin names dekho". These are labelled schematic callout boxes, not invented actual header labels.
+
+Show FOUR clearly separated noncrossing colored wiring paths with correct endpoints:
+red: conceptual Sound VCC terminal -> destination block "NAYI 5/4" with small "3V3 junction".
+black: conceptual Sound GND terminal -> destination block "NAYI 60/5" with small "Common GND".
+blue: conceptual Sound AO terminal -> destination block "ESP32 D34" with small "Analog input".
+orange: conceptual Sound DO terminal -> destination block "ESP32 D14" with small "Digital input".
+No wire crosses or touches a different net. Do not draw physical ESP32 header pins or imply unverified physical pin positions. Destination boxes only.
+
+Bottom connection table EXACT:
+"Sound VCC / +  ->  NAYI 5/4"
+"Sound GND / G  ->  NAYI 60/5"
+"Sound AO       ->  ESP32 D34"
+"Sound DO       ->  ESP32 D14"
+
+Footnotes clearly legible:
+"NAYI = LED wali side"
+"5/4 = row 5, beech ki khaai se 4th hole"
+"60/5 = row 60, beech ki khaai se 5th hole"
+"Ye holes khaali hon tabhi use karo"
+"VCC ko purani 5V row 50 se mat jodo"
+
+Small lower test panel: hand clapping near microphone with small text "Code upload ke baad: chup raho, phir clap karo"; add "Mic ko chhoona ya phoonk maarna zaroori nahi". No sample numeric measurements, no promise of calibrated decibels. The purpose is identifying the next component and exactly where each new wire goes, keeping the already working ESP32+IR+MPU+relay circuit in place. No extra components, no new resistors, no battery illustration. Diagram is conceptual and text is authoritative.
+
+CORRECTION PROMPT FOR FINAL V2 IMAGE:
+Edit this educational sound sensor poster with ONE visual correction only: both red sound module illustrations must have EXACTLY FOUR metal header pins, because the target is a four-pin microphone module. The current large module appears to have five. Redraw its black header as four sockets and exactly four metal pins, evenly spaced. Apply the same exact four-pin requirement to the small lower module. Do not put any printed physical-order pin labels on the module. Keep the four conceptual terminals and all wiring arrows/table/mapping/text unchanged: VCC -> NAYI5/4, GND -> NAYI60/5, AO -> ESP32D34, DO -> ESP32D14. All other features, layout and lettering remain unchanged. Count the header pins before finalizing.
