@@ -4,6 +4,16 @@ Upload file: `kavach_all_sensors_usb.ino`. Board: MAIN ESP32 Dev Module.
 Arduino IDE mein poora sketch folder rakho. Isi folder ka `dashboard_page.h`
 simulator dashboard ka laptop link rakhta hai aur firmware ke saath compile hota hai.
 
+## Train mein lagi remote wiring (V6)
+
+Original remote motor chalata hai. MAIN GPIO33 par relay ko permission deta hai. COM par factory motor lead aur NO par usi motor ki patti ka lead hai. GPIO18 alag transistor se **active buzzer** chalane ke liye hai. GPIO13 MUTE sirf buzzer ko control karta hai.
+
+Boot, invalid echo, saamne obstacle ya serial T test par motor contact khulta hai. IR clear aur 25 cm se zyada valid echo 600 ms tak rehne par relay dobara permit deta hai. Chalte waqt 20 cm ya kam par contact khulta hai. Train ka actual stop distance speed aur coasting par depend karta hai. Pehle motor AA pack alag rakhkar COM/NO test karo. GPIO32 saamne ka IR hai.
+
+C3 par [wagon Wi-Fi firmware](../kavach_c3_live/kavach_c3_live.ino) lagta hai. CAM ka KAVACH-CAM-TEST hotspot, MAIN aur C3 ko power do. Laptop ko usi Wi-Fi par jodkar Live Hardware page kholo. C3 distance, wheel DO/AO aur button alag packets mein dikhte hain. USB CDC on boot enabled rakho. Local Wi-Fi header dono boards par ek hi network ke credentials use karta hai.
+
+<details><summary>Purane V5 bench ki wiring, tests aur recordings</summary>
+
 ## Laal button se dashboard par manual alert
 
 Chhota laal, do pair wala momentary push-button aur do jumper chahiye.
@@ -299,3 +309,5 @@ Source existing combined dashboard se prepared hai; GPIOs, distance-alert
 behavior aur camera network topology same hain. New sketch ek readable
 USB block per reporting window print karta hai. USB dobara lagaane par
 saved program boot karega; har baar re-upload nahi karna.
+
+</details>

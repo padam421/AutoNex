@@ -22,7 +22,9 @@
     ['Sound detector', d => !d.sound ? '—' : d.sound.paused ? 'Paused' : !d.sound.ready ? 'Calibrating' : d.sound.noisy ? 'Noisy' : flag(d.sound.detected, 'Detected', 'Quiet'),
       d => 'Events ' + value(d.sound?.events) + ' · Detector ' + value(d.sound?.detector_p2p) + ' · Limit ' + value(d.sound?.threshold) + ' · Baseline ' + value(d.sound?.baseline)],
     ['Microphone amplitude', d => value(d.sound?.p2p, ' P2P'), d => 'ADC min ' + value(d.sound?.min) + ' / max ' + value(d.sound?.max) + ' / last ' + value(d.sound?.last) + ' · Samples ' + value(d.sound?.samples) + ' in ' + value(d.sound?.window_ms, ' ms') + ' · DO ' + value(d.sound?.do_raw) + ' · Edges ' + value(d.sound?.edges)],
-    ['Relay / buzzer command', d => flag(d.alert_command, 'On', 'Off'), d => 'Alert source · ' + alertSource(d.alert_source)],
+    ['Buzzer command', d => flag(d.alert_command, 'On', 'Off'), d => 'Alert source · ' + alertSource(d.alert_source)],
+    ['Motor relay · remote', d => flag(d.relay_run_command, 'Raasta clear', 'STOP'), d =>
+      typeof d.relay_run_command === 'boolean' ? 'GPIO33 · motor contact command' : 'MAIN V6 ka intezar'],
     ['Buzzer mute switch', d => flag(d.buzzer_muted, 'Muted', 'Enabled'), () => 'Switch input'],
     ['Indicator LED command', d => flag(d.led_command, 'On', 'Off'), () => 'Requested output'],
     ['Main alert button', d => flag(d.manual_button?.pressed, 'Pressed', 'Released'), d => 'Presses since boot · ' + value(d.manual_button?.count)]
@@ -86,10 +88,14 @@
     const now = connected ? state.now : Date.now(), row = state.last, d = row?.body || {};
     const fresh = connected && row && now - row.at < state.fresh_ms && state.status.MAIN === 'Receiving';
     const age = row ? Math.max(0, Math.floor((now - row.at) / 1000)) : 0;
+    const wagon = state.wagon;
+    const wagonLive = connected && wagon && now - wagon.at < state.fresh_ms && state.status['Wagon C3'] === 'Receiving';
     const notice = byId('connection');
-    notice.classList.toggle('live', Boolean(fresh));
+    notice.classList.toggle('live', Boolean(fresh || wagonLive));
     notice.textContent = !connected ? 'Laptop recorder unreachable. Reconnecting… Open “Start Live Hardware” if the recorder was stopped.'
-      : fresh ? 'Receiving and saving sensor packets over train Wi-Fi.'
+      : fresh && wagonLive ? 'MAIN aur C3 dono ki live readings mil rahi hain.'
+      : fresh ? 'MAIN live hai. C3 ke Wi-Fi packets ka intezar hai.'
+      : wagonLive ? 'C3 live hai. MAIN ke Wi-Fi packets ka intezar hai.'
       : 'Waiting for MAIN. Train ke MAIN aur CAM ko power do aur laptop ko KAVACH-CAM-TEST Wi-Fi se jodo. Recorder khud retry kar raha hai.';
     if (connected && Object.keys(state.errors || {}).some(key => /database|disk|readonly/i.test(state.errors[key]))) {
       notice.classList.remove('live');
@@ -100,11 +106,17 @@
     byId('count').textContent = state.samples == null ? '—' : state.samples.toLocaleString();
     byId('packet').textContent = row ? (fresh ? 'Live' : 'Last saved') + ' · #' + d.sequence + ' · ' + age + 's ago' : 'Waiting for first packet';
     byId('range').textContent = value(d.distance_cm);
-    const wagon = state.wagon;
-    const wagonLive = connected && wagon && now - wagon.at < state.fresh_ms && state.status['Wagon C3'] === 'Receiving';
     byId('wagon-value').textContent = wagon ? flag(wagon.body.pressed, 'Pressed', 'Released') : 'Waiting';
     byId('wagon-note').textContent = wagon ? (wagonLive ? 'Live' : 'Last saved') + ' · ' + localTime(wagon.at) + ' · Presses ' + wagon.body.count :
-      'Waiting for wagon Wi-Fi firmware. The original C3 button reports by USB.';
+      'C3 Wi-Fi ka intezar · KAVACH-CAM-TEST';
+    const tof = wagon?.body.tof, wheel = wagon?.body.wheel;
+    const source = (wagonLive ? 'Live' : 'Aakhri reading') + (state.wagon_host ? ' · ' + state.wagon_host : '');
+    const missing = wagon ? 'Sensor firmware ka packet chahiye' : 'C3 Wi-Fi ka intezar';
+    byId('wagon-tof').textContent = tof?.status === 'OK' && Number.isFinite(tof.distance_mm)
+      ? (tof.distance_mm / 10).toFixed(1) + ' cm' : '—';
+    byId('wagon-tof-note').textContent = tof ? source + ' · ' + tof.status : missing;
+    byId('wagon-wheel').textContent = wheel ? 'DO ' + value(wheel.do_raw) + ' / AO ' + value(wheel.ao_raw) : '—';
+    byId('wagon-wheel-note').textContent = wheel ? source + ' · TCRT5000' : missing;
     cards.forEach(update => update(d));
     const health = state.camera?.body;
     const online = connected && state.camera_seen && now - state.camera_seen < 6000 && state.status['ESP32-CAM'] !== 'Retrying';
@@ -139,13 +151,17 @@
     } catch { render(state, false); }
     setTimeout(tick, 500);
   }
-  const kindLabels = { event: 'Connection', sample: 'Sensor packet', wagon: 'Wagon button', frame: 'Camera image', camera: 'Camera health' };
+  const kindLabels = { event: 'Connection', sample: 'Sensor packet', wagon: 'C3 packet', frame: 'Camera image', camera: 'Camera health' };
   function summary(row) {
     const d = row.body;
     if (row.kind === 'event') return d.source + ' · ' + d.state + (d.count ? ' · ' + d.count : '');
     if (row.kind === 'frame') return 'JPEG · ' + (d.bytes / 1024).toFixed(1) + ' KB';
     if (row.kind === 'camera') return d.state + ' · ' + value(d.error_code);
-    if (row.kind === 'wagon') return flag(d.pressed, 'Pressed', 'Released') + ' · Presses ' + d.count;
+    if (row.kind === 'wagon') {
+      const button = flag(d.pressed, 'Pressed', 'Released') + ' · Presses ' + d.count;
+      return d.wheel ? button + ' · ToF ' + value(d.tof?.distance_mm, ' mm') +
+        ' · DO ' + value(d.wheel.do_raw) + ' / AO ' + value(d.wheel.ao_raw) : button;
+    }
     return '#' + d.sequence + ' · ' + (d.distance_cm == null ? 'No echo' : value(d.distance_cm, ' cm')) + ' · IR ' + flag(d.ir_active, 'active', 'clear');
   }
   let before = null, lastRows = [], revision = 0, historyBusy = false;

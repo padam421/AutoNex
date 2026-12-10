@@ -1,5 +1,5 @@
 /*
-  PROJECT-KAVACH - MAIN ESP32 Dev Module - ALL SENSORS USB V5 INTEGRATED ALERTS
+  PROJECT-KAVACH - MAIN ESP32 Dev Module - V6 REMOTE MOTOR RELAY + INDEPENDENT BUZZER
   Open/upload THIS .ino to MAIN, not to ESP32-CAM.
   MAIN serves the readings API. The laptop simulator hosts the hardware dashboard.
   Library already used in this project: MPU9250_WE 1.2.17 (MPU6500_WE).
@@ -25,14 +25,14 @@
   BC547: C L35-H1, B L34-H1, E L33-H1. Confirm actual pinout.
   GPIO33 -> L30-H2; L30-H1--1k--L34-H2;
   L34-H3--10k--R27-H4; relay IN -> L35-H2.
-  Relay: VCC L50-H3, GND L45-H2, COM L50-H4, NO buzzer+.
-  Buzzer- -> L45-H3; NC free.
+  Relay contacts: factory motor M1 -> COM, NO -> motor M1, NC free.
+  GPIO18 drives the separate active buzzer through its transistor. Mute only controls sound.
   Camera: 5V L50-H5, camera GND -> MAIN GND beside 3V3.
   Normally-open manual alert button: GPIO23 -> button -> common GND L45-H4.
   Camera IO0/U0R/U0T free; MAIN EN/RX0/TX0 free.
   Disconnect USB/battery before changing wiring. Camera shared 5V is
   a bench trial; stop if USB disappears, either board resets or power fails.
-  Alert: stable IR LOW OR valid HC <=20cm -> LED + relay/buzzer ON.
+  Alert: stable IR LOW or valid HC <=20 cm -> motor relay OFF, LED and buzzer ON.
   HC releases above 25cm; no Echo stays UNKNOWN. Sound detection -> LED pulse.
   Raw IR/sound and GPIO output commands do not prove physical module health.
 */
@@ -111,6 +111,11 @@ struct SoundDetector {
 // END BENCH POLICY
 
 #include "dashboard_page.h"
+#include "remote_motor_permit.h"
+#include <ESPmDNS.h>
+#if !defined(CONFIG_IDF_TARGET_ESP32)
+#error "Select ESP32 Dev Module for MAIN."
+#endif
 
 
 // MAIN firmware only. Camera has its separate ESP32-CAM program.
@@ -120,6 +125,8 @@ const uint8_t TRIG_PIN = 27;
 const uint8_t ECHO_PIN = 26;
 const uint8_t LED_PIN = 25;
 const uint8_t RELAY_DRIVER_PIN = 33;
+const uint8_t BUZZER_PIN = 18;
+RemoteMotorPermit motorPermit;
 const uint8_t IR_PIN = 32;
 const uint8_t SOUND_AO_PIN = 34;
 const uint8_t SOUND_DO_PIN = 14;
@@ -157,7 +164,7 @@ struct SensorReading {
   bool motionValid = false, motionCalibrated = false;
   xyzFloat acceleration = {}, rotation = {};
   float chipTemperature = 0;
-  bool alertCommand = false, ledCommand = false, buzzerMuted = false;
+  bool alertCommand = false, ledCommand = false, buzzerMuted = false, relayPermit = false;
   uint8_t alertSource = 0;
 };
 struct SoundWindow {
@@ -229,7 +236,7 @@ void driveOutputs(bool led, bool buzzer) {
   if (buzzerCommand && !buzzer) lastBuzzerOffMs = millis();
   ledCommand = led; buzzerCommand = buzzer;
   digitalWrite(LED_PIN, led ? HIGH : LOW);
-  digitalWrite(RELAY_DRIVER_PIN, buzzer ? HIGH : LOW);
+  digitalWrite(BUZZER_PIN, buzzer ? HIGH : LOW);
 }
 void updateOutputs() {
   const uint32_t now = millis();
@@ -242,6 +249,10 @@ void updateOutputs() {
   const bool buzzerMuted = digitalRead(MUTE_SWITCH_PIN) == LOW;
   const bool buzzerOutput = output.buzzer && !buzzerMuted;
   driveOutputs(output.led, buzzerOutput);
+  const bool echoFresh = current.distanceValid && now - lastSensorsMs <= 350;
+  current.relayPermit = motorPermit.update(now, echoFresh, current.distanceCm,
+                                         current.irActive || current.irRaw == LOW || testActive);
+  digitalWrite(RELAY_DRIVER_PIN, current.relayPermit ? HIGH : LOW);
   current.buzzerMuted = buzzerMuted;
   current.alertCommand = buzzerOutput;
   current.ledCommand = output.led;
@@ -333,6 +344,7 @@ String telemetryJson(const Telemetry &packet) {
   j = "{\"sequence\":" + String(packet.sequence) + ",\"age_ms\":" + String(millis() - packet.sampledMs);
   j += ",\"boot_id\":" + String(bootId);
   j += ",\"distance_cm\":" + (r.distanceValid ? String(r.distanceCm, 1) : String("null"));
+  j += ",\"relay_run_command\":" + String(r.relayPermit ? "true" : "false");
   j += ",\"alert_command\":" + String(r.alertCommand ? "true" : "false");
   j += ",\"buzzer_muted\":" + String(r.buzzerMuted ? "true" : "false");
   j += ",\"led_command\":" + String(r.ledCommand ? "true" : "false");
@@ -360,12 +372,12 @@ String telemetryJson(const Telemetry &packet) {
 }
 void printReadingsSerial() {
   const auto &r = latest.sensor; const auto &s = latest.sound;
-  Serial.printf("\n=== KAVACH INTEGRATED V5 | packet %lu | window %lu ms ===\n", (unsigned long)latest.sequence, (unsigned long)latest.windowMs);
+  Serial.printf("\n=== KAVACH REMOTE V6 | packet %lu | window %lu ms ===\n", (unsigned long)latest.sequence, (unsigned long)latest.windowMs);
   if (r.distanceValid) Serial.printf("ULTRASONIC: %.1f cm | obstacle=%s\n", r.distanceCm, r.distanceAlert ? "YES" : "NO");
   else Serial.println("ULTRASONIC: UNKNOWN / NO VALID ECHO; check 5V, GND, Trig27 and Echo divider26");
   Serial.printf("HC ECHO: idle=%d | pulse=%lu us\n", r.echoIdle, (unsigned long)r.echoPulseUs);
   Serial.printf("IR GPIO32: raw=%d | stable=%s | changes=%lu\n", r.irRaw, r.irActive ? "ACTIVE LOW" : "INACTIVE HIGH", (unsigned long)r.irChanges);
-  Serial.printf("OUTPUT COMMANDS: LED=%s | RELAY/BUZZER=%s | MUTE=%s | SOURCE=%s (not physical feedback)\n", r.ledCommand ? "ON" : "OFF", r.alertCommand ? "ON" : "OFF", r.buzzerMuted ? "ON" : "OFF", sourceName(r.alertSource));
+  Serial.printf("OUTPUT COMMANDS: LED=%s | MOTOR PERMIT=%s | BUZZER=%s | MUTE=%s | SOURCE=%s (not physical feedback)\n", r.ledCommand ? "ON" : "OFF", r.relayPermit ? "ON" : "OFF", r.alertCommand ? "ON" : "OFF", r.buzzerMuted ? "ON" : "OFF", sourceName(r.alertSource));
   Serial.printf("SOUND: %s | 50ms P2P=%u threshold=%u baseline=%u | events=%lu\n",
       latest.soundDetected ? "DETECTED" : latest.soundPaused ? "PAUSED: buzzer/settling" : !latest.soundReady ? "CALIBRATING: keep quiet" : latest.soundNoisy ? "BASELINE TOO NOISY: C to recalibrate" : "QUIET",
       latest.detectorP2p, latest.soundThreshold, latest.soundBaseline, (unsigned long)latest.soundEvents);
@@ -384,7 +396,7 @@ void serviceSerialDiagnostic() {
   const int c = Serial.read();
   if (c == 'T' || c == 't') {
     testActive = true; testUntil = millis() + 500;
-    Serial.println("BENCH TEST START: LED/relay/buzzer command for 500ms; not an obstacle reading.");
+    Serial.println("BENCH TEST START: LED/buzzer test for 500ms; motor relay open.");
   } else if (c == 'C' || c == 'c') {
     soundDetector.reset(); detectorWindow = SoundWindow{}; soundFlashUntil = 0;
     Serial.println("SOUND RECALIBRATION: keep quiet and remove obstacle so buzzer is OFF.");
@@ -399,15 +411,18 @@ void serviceWifi() {
   const uint32_t now = millis(); const bool connected = WiFi.status() == WL_CONNECTED;
   if (connected) {
     if (!webStarted) { server.begin(); webStarted = true; }
+    if (!wifiWasConnected) MDNS.begin("kavach-main");
     if (!wifiWasConnected || now - lastAddressPrintMs >= 10000) { printAddress(); lastAddressPrintMs = now; }
   } else if (now - lastWifiAttemptMs >= 20000) {
     Serial.println("Camera Wi-Fi unavailable; retrying. USB/IR/ultrasonic/sound continue.");
     WiFi.disconnect(false, false); WiFi.begin(CAMERA_WIFI, CAMERA_PASSWORD); lastWifiAttemptMs = now;
   }
+  if (!connected && wifiWasConnected) MDNS.end();
   wifiWasConnected = connected;
 }
 void setup() {
   digitalWrite(RELAY_DRIVER_PIN, LOW); pinMode(RELAY_DRIVER_PIN, OUTPUT);
+  digitalWrite(BUZZER_PIN, LOW); pinMode(BUZZER_PIN, OUTPUT);
   digitalWrite(LED_PIN, LOW); pinMode(LED_PIN, OUTPUT);
   driveOutputs(false, false);
   pinMode(TRIG_PIN, OUTPUT); digitalWrite(TRIG_PIN, LOW);
@@ -417,10 +432,10 @@ void setup() {
   pinMode(SOUND_AO_PIN, INPUT); pinMode(SOUND_DO_PIN, INPUT_PULLUP);
   analogReadResolution(12); analogSetPinAttenuation(SOUND_AO_PIN, ADC_11db);
   Serial.begin(115200); delay(1000);
-  Serial.println("KAVACH MAIN V5 INTEGRATED ALERTS");
+  Serial.println("KAVACH MAIN V6 REMOTE RELAY");
   Serial.println("Manual alert button: GPIO23 to GND, dashboard press counter enabled.");
   Serial.println("Buzzer mute toggle: GPIO13 to GND = MUTED; LED/sensor alerts remain active.");
-  Serial.println("IR stable LOW OR valid ultrasonic <=20cm: LED + relay/buzzer. Release HC above 25cm.");
+  Serial.println("GPIO33 motor permit; GPIO18 active buzzer. IR obstacle, no echo or HC <=20cm: relay open.");
   Serial.println("Sound: quiet baseline then clap/noise detection + LED pulse. Buzzer noise is excluded.");
   for (uint8_t i=0;i<3;++i) { digitalWrite(LED_PIN,HIGH); delay(150); digitalWrite(LED_PIN,LOW); delay(150); }
   motionReady = tryMotionInit();

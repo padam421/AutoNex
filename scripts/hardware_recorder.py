@@ -141,6 +141,7 @@ class Recorder:
         with self.lock:
             return {"now": now_ms(), "fresh_ms": FRESH_MS, "last": self.latest,
                     "samples": self.samples, "status": dict(self.status), "main_host": self.main_host,
+                    "wagon_host": self.wagon_host,
                     "camera": self.camera, "camera_seen": self.camera_seen, "frame_at": self.frame_at,
                     "last_image": self.last_image, "wagon": self.wagon, "errors": dict(self.failure)}
 
@@ -182,12 +183,14 @@ class Recorder:
             return
         route = "/api/wagon-button?after={}&boot={}".format(cursor.get("sequence", 0), cursor.get("boot_id", ""))
         reply = read_json(host, route)
-        if reply.get("firmware") != "KAVACH wagon C3" or not reply.get("packets"):
+        packets = reply.get("packets")
+        if reply.get("firmware") != "KAVACH wagon C3" or not isinstance(packets, list) or not 1 <= len(packets) <= 8:
             raise ValueError("Waiting for wagon button")
         received = now_ms()
         with self.lock:
-            for row in reply["packets"]:
-                if type(row["pressed"]) is not bool:
+            for row in packets:
+                if (type(row["pressed"]) is not bool or type(row["age_ms"]) is not int or row["age_ms"] < 0
+                        or any(type(row[key]) is not int for key in ("sequence", "count", "boot_id"))):
                     raise ValueError("Invalid wagon button sample")
                 same_boot = cursor.get("boot_id") == row["boot_id"]
                 if same_boot and cursor.get("sequence") == row["sequence"]:
@@ -197,16 +200,27 @@ class Recorder:
                                           "count": row["sequence"] - cursor["sequence"] - 1})
                 self.wagon = self.record("wagon", row, received - row["age_ms"])
                 cursor = row
-            self.mark("Wagon C3", "Receiving")
+            fresh = received - self.wagon["at"] < FRESH_MS
+            self.mark("Wagon C3", "Receiving" if fresh else "Sample stalled")
 
     def start(self):
         def discover():
             state = self.state()
-            if (now_ms() - state["camera_seen"] > 6000 or
-                    not str(state["camera"]["body"].get("firmware", "")).startswith("KAVACH CAM")):
-                return
-            # On the verified train AP, DHCP can change MAIN's station address.
-            for address in ("192.168.4.2", "192.168.4.3", "192.168.4.4", "192.168.4.5"):
+            # Numeric discovery is limited to the verified train AP. Fall back to
+            # each board's own mDNS name when leases change or CAM health is down.
+            camera = state["camera"]
+            confirmed_ap = (camera and now_ms() - state["camera_seen"] <= 6000 and
+                            str(camera["body"].get("firmware", "")).startswith("KAVACH CAM"))
+            addresses = ["192.168.4.2", "192.168.4.3", "192.168.4.4", "192.168.4.5"] if confirmed_ap else []
+            for name, hostname in (("Wagon C3", "kavach-wagon.local"), ("MAIN", "kavach-main.local")):
+                if state["status"].get(name) != "Receiving":
+                    try:
+                        address = socket.gethostbyname(hostname)
+                    except OSError:
+                        continue
+                    if address not in addresses:
+                        addresses.insert(0, address)
+            for address in addresses:
                 if self.status.get("MAIN") != "Receiving" and address != self.main_host:
                     try:
                         packet = read_json(address, "/api/readings")

@@ -1,0 +1,508 @@
+{
+  "row_nets": {
+    "L60": "3v3",
+    "L55": "gnd",
+    "L50": "5v",
+    "L45": "gnd",
+    "L35": "relay_collector",
+    "L34": "relay_base",
+    "L33": "gnd",
+    "L30": "relay_gpio",
+    "R5": "echo_raw",
+    "R10": "echo_tap",
+    "R15": "echo_mid",
+    "R20": "gnd",
+    "R23": "led_gpio",
+    "R26": "led_anode",
+    "R27": "gnd"
+  },
+  "stages": [
+    [
+      "Power aur common ground",
+      [
+        [
+          "wire",
+          "MAIN 3V3",
+          "L60-H1"
+        ],
+        [
+          "wire",
+          "MAIN GND (VIN ke paas)",
+          "L55-H1"
+        ],
+        [
+          "wire",
+          "MAIN VIN (USB-fed 5V)",
+          "L50-H1"
+        ],
+        [
+          "wire",
+          "L55-H5",
+          "L45-H1"
+        ],
+        [
+          "wire",
+          "L45-H5",
+          "R20-H2"
+        ],
+        [
+          "wire",
+          "R20-H4",
+          "R27-H1"
+        ]
+      ]
+    ],
+    [
+      "LED",
+      [
+        [
+          "RES-D 220 ohm",
+          "R23-H1",
+          "R26-H1"
+        ],
+        [
+          "wire",
+          "MAIN D25",
+          "R23-H2"
+        ],
+        [
+          "LED",
+          "R26-H2 (+ / anode)",
+          "R27-H2 (- / cathode)"
+        ]
+      ]
+    ],
+    [
+      "MPU motion sensor",
+      [
+        [
+          "wire",
+          "MPU VCC",
+          "L60-H2"
+        ],
+        [
+          "wire",
+          "MPU GND",
+          "L55-H2"
+        ],
+        [
+          "wire",
+          "MPU SDA",
+          "MAIN D21"
+        ],
+        [
+          "wire",
+          "MPU SCL",
+          "MAIN D22"
+        ]
+      ]
+    ],
+    [
+      "HC-SR04 aur Echo divider",
+      [
+        [
+          "RES-A 2.2k ohm",
+          "R5-H1",
+          "R10-H1"
+        ],
+        [
+          "RES-B 2.2k ohm",
+          "R10-H2",
+          "R15-H1"
+        ],
+        [
+          "RES-C 1k ohm",
+          "R15-H2",
+          "R20-H1"
+        ],
+        [
+          "wire",
+          "HC VCC",
+          "L50-H2"
+        ],
+        [
+          "wire",
+          "HC GND",
+          "R20-H3"
+        ],
+        [
+          "wire",
+          "HC Trig",
+          "MAIN D27"
+        ],
+        [
+          "wire",
+          "HC Echo",
+          "R5-H2"
+        ],
+        [
+          "wire",
+          "MAIN D26",
+          "R10-H3"
+        ]
+      ]
+    ],
+    [
+      "Original 3-pin IR obstacle sensor",
+      [
+        [
+          "wire",
+          "IR VCC",
+          "L60-H3"
+        ],
+        [
+          "wire",
+          "IR GND",
+          "L55-H3"
+        ],
+        [
+          "wire",
+          "IR OUT / DO",
+          "MAIN D32"
+        ]
+      ]
+    ],
+    [
+      "Sound microphone module",
+      [
+        [
+          "wire",
+          "SOUND VCC / +",
+          "L60-H4"
+        ],
+        [
+          "wire",
+          "SOUND GND / G",
+          "L55-H4"
+        ],
+        [
+          "wire",
+          "SOUND AO / A0",
+          "MAIN D34"
+        ],
+        [
+          "wire",
+          "SOUND DO / D0",
+          "MAIN D14"
+        ]
+      ]
+    ],
+    [
+      "BC547 driver, relay aur buzzer",
+      [
+        [
+          "BC547 Collector C",
+          "L35-H1",
+          ""
+        ],
+        [
+          "BC547 Base B",
+          "L34-H1",
+          ""
+        ],
+        [
+          "BC547 Emitter E",
+          "L33-H1",
+          ""
+        ],
+        [
+          "RES-E 1k ohm",
+          "L34-H2",
+          "L30-H1"
+        ],
+        [
+          "RES-F 10k ohm",
+          "L34-H3",
+          "R27-H4"
+        ],
+        [
+          "wire",
+          "MAIN D33",
+          "L30-H2"
+        ],
+        [
+          "wire",
+          "L33-H2",
+          "R27-H3"
+        ],
+        [
+          "wire",
+          "RELAY IN",
+          "L35-H2"
+        ],
+        [
+          "wire",
+          "RELAY VCC",
+          "L50-H3"
+        ],
+        [
+          "wire",
+          "RELAY GND",
+          "L45-H2"
+        ],
+        [
+          "wire",
+          "RELAY COM screw terminal",
+          "L50-H4"
+        ],
+        [
+          "wire",
+          "RELAY NO screw terminal",
+          "BUZZER +"
+        ],
+        [
+          "wire",
+          "BUZZER -",
+          "L45-H3"
+        ]
+      ]
+    ],
+    [
+      "ESP32-CAM: aakhir mein, normal run",
+      [
+        [
+          "wire",
+          "CAM 5V",
+          "L50-H5"
+        ],
+        [
+          "wire",
+          "CAM GND",
+          "MAIN GND (3V3 ke paas)"
+        ]
+      ]
+    ]
+  ],
+  "occupancy": {
+    "L60-H1": {
+      "kind": "wire",
+      "a": "MAIN 3V3",
+      "b": "L60-H1"
+    },
+    "L55-H1": {
+      "kind": "wire",
+      "a": "MAIN GND (VIN ke paas)",
+      "b": "L55-H1"
+    },
+    "L50-H1": {
+      "kind": "wire",
+      "a": "MAIN VIN (USB-fed 5V)",
+      "b": "L50-H1"
+    },
+    "L55-H5": {
+      "kind": "wire",
+      "a": "L55-H5",
+      "b": "L45-H1"
+    },
+    "L45-H1": {
+      "kind": "wire",
+      "a": "L55-H5",
+      "b": "L45-H1"
+    },
+    "L45-H5": {
+      "kind": "wire",
+      "a": "L45-H5",
+      "b": "R20-H2"
+    },
+    "R20-H2": {
+      "kind": "wire",
+      "a": "L45-H5",
+      "b": "R20-H2"
+    },
+    "R20-H4": {
+      "kind": "wire",
+      "a": "R20-H4",
+      "b": "R27-H1"
+    },
+    "R27-H1": {
+      "kind": "wire",
+      "a": "R20-H4",
+      "b": "R27-H1"
+    },
+    "R23-H1": {
+      "kind": "RES-D 220 ohm",
+      "a": "R23-H1",
+      "b": "R26-H1"
+    },
+    "R26-H1": {
+      "kind": "RES-D 220 ohm",
+      "a": "R23-H1",
+      "b": "R26-H1"
+    },
+    "R23-H2": {
+      "kind": "wire",
+      "a": "MAIN D25",
+      "b": "R23-H2"
+    },
+    "R26-H2": {
+      "kind": "LED",
+      "a": "R26-H2 (+ / anode)",
+      "b": "R27-H2 (- / cathode)"
+    },
+    "R27-H2": {
+      "kind": "LED",
+      "a": "R26-H2 (+ / anode)",
+      "b": "R27-H2 (- / cathode)"
+    },
+    "L60-H2": {
+      "kind": "wire",
+      "a": "MPU VCC",
+      "b": "L60-H2"
+    },
+    "L55-H2": {
+      "kind": "wire",
+      "a": "MPU GND",
+      "b": "L55-H2"
+    },
+    "R5-H1": {
+      "kind": "RES-A 2.2k ohm",
+      "a": "R5-H1",
+      "b": "R10-H1"
+    },
+    "R10-H1": {
+      "kind": "RES-A 2.2k ohm",
+      "a": "R5-H1",
+      "b": "R10-H1"
+    },
+    "R10-H2": {
+      "kind": "RES-B 2.2k ohm",
+      "a": "R10-H2",
+      "b": "R15-H1"
+    },
+    "R15-H1": {
+      "kind": "RES-B 2.2k ohm",
+      "a": "R10-H2",
+      "b": "R15-H1"
+    },
+    "R15-H2": {
+      "kind": "RES-C 1k ohm",
+      "a": "R15-H2",
+      "b": "R20-H1"
+    },
+    "R20-H1": {
+      "kind": "RES-C 1k ohm",
+      "a": "R15-H2",
+      "b": "R20-H1"
+    },
+    "L50-H2": {
+      "kind": "wire",
+      "a": "HC VCC",
+      "b": "L50-H2"
+    },
+    "R20-H3": {
+      "kind": "wire",
+      "a": "HC GND",
+      "b": "R20-H3"
+    },
+    "R5-H2": {
+      "kind": "wire",
+      "a": "HC Echo",
+      "b": "R5-H2"
+    },
+    "R10-H3": {
+      "kind": "wire",
+      "a": "MAIN D26",
+      "b": "R10-H3"
+    },
+    "L60-H3": {
+      "kind": "wire",
+      "a": "IR VCC",
+      "b": "L60-H3"
+    },
+    "L55-H3": {
+      "kind": "wire",
+      "a": "IR GND",
+      "b": "L55-H3"
+    },
+    "L60-H4": {
+      "kind": "wire",
+      "a": "SOUND VCC / +",
+      "b": "L60-H4"
+    },
+    "L55-H4": {
+      "kind": "wire",
+      "a": "SOUND GND / G",
+      "b": "L55-H4"
+    },
+    "L35-H1": {
+      "kind": "BC547 Collector C",
+      "a": "L35-H1",
+      "b": ""
+    },
+    "L34-H1": {
+      "kind": "BC547 Base B",
+      "a": "L34-H1",
+      "b": ""
+    },
+    "L33-H1": {
+      "kind": "BC547 Emitter E",
+      "a": "L33-H1",
+      "b": ""
+    },
+    "L34-H2": {
+      "kind": "RES-E 1k ohm",
+      "a": "L34-H2",
+      "b": "L30-H1"
+    },
+    "L30-H1": {
+      "kind": "RES-E 1k ohm",
+      "a": "L34-H2",
+      "b": "L30-H1"
+    },
+    "L34-H3": {
+      "kind": "RES-F 10k ohm",
+      "a": "L34-H3",
+      "b": "R27-H4"
+    },
+    "R27-H4": {
+      "kind": "RES-F 10k ohm",
+      "a": "L34-H3",
+      "b": "R27-H4"
+    },
+    "L30-H2": {
+      "kind": "wire",
+      "a": "MAIN D33",
+      "b": "L30-H2"
+    },
+    "L33-H2": {
+      "kind": "wire",
+      "a": "L33-H2",
+      "b": "R27-H3"
+    },
+    "R27-H3": {
+      "kind": "wire",
+      "a": "L33-H2",
+      "b": "R27-H3"
+    },
+    "L35-H2": {
+      "kind": "wire",
+      "a": "RELAY IN",
+      "b": "L35-H2"
+    },
+    "L50-H3": {
+      "kind": "wire",
+      "a": "RELAY VCC",
+      "b": "L50-H3"
+    },
+    "L45-H2": {
+      "kind": "wire",
+      "a": "RELAY GND",
+      "b": "L45-H2"
+    },
+    "L50-H4": {
+      "kind": "wire",
+      "a": "RELAY COM screw terminal",
+      "b": "L50-H4"
+    },
+    "L45-H3": {
+      "kind": "wire",
+      "a": "BUZZER -",
+      "b": "L45-H3"
+    },
+    "L50-H5": {
+      "kind": "wire",
+      "a": "CAM 5V",
+      "b": "L50-H5"
+    }
+  }
+}

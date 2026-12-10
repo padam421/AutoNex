@@ -88,6 +88,29 @@ class RecorderTests(unittest.TestCase):
         self.assertEqual(saved[0]["at"] - saved[1]["at"], 420)
         self.assertEqual(self.store.status["Wagon C3"], "Receiving")
 
+    def test_c3_sensor_packet_is_independent_and_duplicate_goes_stale(self):
+        row = {"sequence": 1, "boot_id": 1, "age_ms": 30, "count": 0, "pressed": False,
+               "tof": {"status": "OK", "distance_mm": 92, "range_status": 0},
+               "wheel": {"do_raw": 1, "ao_raw": 2876}}
+        self.store.station("Wagon C3", "wagon_host", "192.168.4.4")
+        def report():
+            with patch("hardware_recorder.read_json", return_value={"firmware": "KAVACH wagon C3", "packets": [row]}):
+                self.store.read_wagon()
+        with patch("hardware_recorder.now_ms", return_value=10000):
+            report()
+            current = self.store.state()
+            self.assertIsNone(current["last"])
+            self.assertEqual(current["wagon"]["body"]["tof"]["distance_mm"], 92)
+            self.assertEqual(current["wagon"]["body"]["wheel"]["ao_raw"], 2876)
+            self.assertEqual(current["wagon_host"], "192.168.4.4")
+        with patch("hardware_recorder.now_ms", return_value=14500):
+            report()
+            self.assertEqual(self.store.state()["status"]["Wagon C3"], "Sample stalled")
+        row = dict(row, boot_id=2, tof={"status": "INVALID_RANGE", "distance_mm": None, "range_status": 4})
+        report()
+        self.assertIsNone(self.store.state()["wagon"]["body"]["tof"]["distance_mm"])
+        self.assertEqual(self.store.state()["status"]["Wagon C3"], "Receiving")
+
     def test_camera_stream_parser_handles_frame_eof_and_truncation(self):
         headers = b"\r\n--k\r\nContent-Type: image/jpeg\r\nContent-Length: 5\r\n\r\n"
         jpeg = b"\xff\xd8A\xff\xd9"

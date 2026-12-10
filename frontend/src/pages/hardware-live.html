@@ -33,9 +33,11 @@
       </article>
     </section>
     <section id="telemetry"><div class="section-head"><h2>Sensor readings</h2><span id="packet">Waiting for first packet</span></div>
-      <div id="cards" class="cards"><article class="card" id="wagon-card"><h3>Wagon button · ESP32-C3</h3><strong id="wagon-value">Waiting</strong><p id="wagon-note">Checking wagon Wi-Fi telemetry.</p></article></div></section>
+      <div id="cards" class="cards"><article class="card" id="wagon-card"><h3>Wagon button · ESP32-C3</h3><strong id="wagon-value">Waiting</strong><p id="wagon-note">C3 Wi-Fi ka intezar.</p></article>
+        <article class="card"><h3>C3 · ToF distance</h3><strong id="wagon-tof">—</strong><p id="wagon-tof-note">VL53L0X</p></article>
+        <article class="card"><h3>C3 · Wheel sensor</h3><strong id="wagon-wheel">—</strong><p id="wagon-wheel-note">TCRT5000</p></article></div></section>
     <section id="history"><div class="section-head"><h2>Recorder history</h2><label>Show <select id="filter">
-      <option value="">All records</option><option value="sample">Main sensor packets</option><option value="wagon">Wagon button</option><option value="event">Connections &amp; gaps</option>
+      <option value="">All records</option><option value="sample">Main sensor packets</option><option value="wagon">C3 sensor packets</option><option value="event">Connections &amp; gaps</option>
       <option value="camera">Camera health</option><option value="frame">Camera images</option></select></label></div>
       <div class="panel archive"><p class="archive-tip">Open a record for every value. Camera images are saved up to once per second while video is available.</p>
         <div id="rows" aria-label="Saved records"></div>
