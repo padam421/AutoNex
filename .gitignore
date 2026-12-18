@@ -1,31 +1,38 @@
-# Environment & Secret Keys (DO NOT COMMIT)
+# Environment & secret keys (DO NOT COMMIT)
 .env
 .env.*
-*.env
+!.env.example
 **/.env
 **/.env.*
+!**/.env.example
 *.key
 *.pem
 *.cert
 certs/
 **/certs/
+# Local hardware Wi-Fi configuration (real hotspot password)
+kavach_wifi_local.h
+**/kavach_wifi_local.h
 
-# Node modules
+# Node
 node_modules/
 **/node_modules/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+coverage/
 
-# Python byte-compiled / optimized files
+# Python
 __pycache__/
 **/__pycache__/
 *.py[cod]
 *$py.class
 .pytest_cache/
 .coverage
+.venv/
+venv/
 
-# Data & Database exports
+# Data & database exports
 data/raw/
 data/kavach_db_export.*
 data/api_responses/*.json
@@ -36,7 +43,9 @@ data/seed/*.json
 *.csv
 *.sqlite3
 .kavach-hardware/
-kavach_wifi_local.h
+
+# Local scratch / build work (keep deliverables in outputs/ deliberately)
+scratch/
 
 # IDE & OS files
 .vscode/
@@ -44,6 +53,5 @@ kavach_wifi_local.h
 .DS_Store
 Thumbs.db
 
-# Docker build & system logs
+# Logs
 *.log
-
